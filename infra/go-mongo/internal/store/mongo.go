@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -37,7 +38,8 @@ func (m *Mongo) EnsureIndexes(ctx context.Context) error {
 			return fmt.Errorf("create %s indexes: %w", index.collection, err)
 		}
 	}
-	return nil
+	_, err := m.db.Collection("_schema_meta").UpdateOne(ctx, bson.M{"_id": "base"}, bson.M{"$setOnInsert": bson.M{"version": 1, "createdAt": time.Now().UTC()}}, options.UpdateOne().SetUpsert(true))
+	return err
 }
 
 func (m *Mongo) AccountByID(ctx context.Context, id string) (Account, error) {

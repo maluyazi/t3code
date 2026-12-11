@@ -2,6 +2,13 @@
   "name": "@app/api",
   "private": true,
   "type": "module",
-  "exports": { "./*": "./src/gen/*" },
-  "dependencies": { "@bufbuild/protobuf": "^2.10.1" }
+  "exports": {
+    "./*": "./src/gen/*"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.10.1"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
 }

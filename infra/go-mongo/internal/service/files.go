@@ -26,7 +26,7 @@ func NewFiles(store store.Store, storage storage.Provider) *Files {
 }
 
 func (s *Files) UploadFile(ctx context.Context, request *connect.Request[filev1.UploadFileRequest]) (*connect.Response[filev1.File], error) {
-	account, _, _, err := authenticate(ctx, s.Store, request.Header(), s.Now())
+	account, _, _, err := Authenticate(ctx, s.Store, request.Header(), s.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +76,7 @@ func (s *Files) GetFile(ctx context.Context, request *connect.Request[filev1.Get
 }
 
 func (s *Files) ListFiles(ctx context.Context, request *connect.Request[filev1.ListFilesRequest]) (*connect.Response[filev1.ListFilesResponse], error) {
-	account, _, _, err := authenticate(ctx, s.Store, request.Header(), s.Now())
+	account, _, _, err := Authenticate(ctx, s.Store, request.Header(), s.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func (s *Files) DeleteFile(ctx context.Context, request *connect.Request[filev1.
 }
 
 func (s *Files) ownedFile(ctx context.Context, header interface{ Get(string) string }, id string) (store.Account, store.File, error) {
-	account, _, _, err := authenticate(ctx, s.Store, header, s.Now())
+	account, _, _, err := Authenticate(ctx, s.Store, header, s.Now())
 	if err != nil {
 		return store.Account{}, store.File{}, err
 	}

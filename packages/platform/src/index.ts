@@ -41,10 +41,17 @@ export interface NotificationProvider {
 
 export class InAppNotifications implements NotificationProvider {
   readonly name = "in-app";
+  private sequence = 0;
   private readonly listeners = new Set<(notice: AppNotification) => void>();
 
   async send(recipientId: string, title: string, body: string) {
-    const notice = { id: crypto.randomUUID(), recipientId, title, body, read: false };
+    const notice = {
+      id: `${Date.now()}-${++this.sequence}`,
+      recipientId,
+      title,
+      body,
+      read: false,
+    };
     this.listeners.forEach((listener) => listener(notice));
   }
 
