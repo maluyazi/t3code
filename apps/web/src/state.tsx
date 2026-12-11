@@ -9,36 +9,59 @@ import {
 } from "react";
 import {
   AuthController,
-  LeFitController,
+  MockAuthApi,
   NotificationCenter,
   RemoteAuthApi,
-  RemoteLeFitApi,
+  RemoteFileApi,
+  type FileApi,
 } from "@app/core";
-import { BrowserSessionStorage } from "@app/platform";
 import {
-  translate,
+  BrowserSessionStorage,
+  InAppNotifications,
+  type PlatformCapabilities,
+} from "@app/platform";
+import {
+  createTranslator,
   type Locale,
-  type MessageKey,
   type ThemePreference,
 } from "@app/ui-core";
+import type { WebAppConfig } from "./shell/types";
 
 interface Settings {
   locale: Locale;
   theme: ThemePreference;
 }
 
+export interface ShellNavigationState {
+  workspaceId: string | undefined;
+  pageId: string;
+  setWorkspace(workspaceId: string): void;
+  setPage(pageId: string): void;
+}
+
 interface AppContextValue {
+  config: WebAppConfig;
+  platform: PlatformCapabilities;
+  apiUrl: string | undefined;
+  getToken: () => string | undefined;
   auth: AuthController;
-  lefit: LeFitController;
+  files: FileApi | undefined;
   notices: NotificationCenter;
   settings: Settings;
   setSettings(settings: Settings): void;
-  t(key: MessageKey): string;
+  t(key: string): string;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
+const NavigationContext = createContext<ShellNavigationState | null>(null);
 
-export function AppProvider({ children }: { children: ReactNode }) {
+export function AppProvider({
+  config,
+  children,
+}: {
+  config: WebAppConfig;
+  children: ReactNode;
+}) {
   const [settings, setSettings] = useState<Settings>(() => {
     try {
       return {
@@ -50,31 +73,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return { locale: "zh-CN", theme: "system" };
     }
   });
+
   const [services] = useState(() => {
     const apiUrl =
       (import.meta.env.VITE_API_URL as string | undefined) ||
-      "http://127.0.0.1:8080";
-    const authApi = new RemoteAuthApi(apiUrl);
-    const lefitApi = new RemoteLeFitApi(apiUrl, authApi.getToken);
-    const storage = window.appPlatform?.storage ?? new BrowserSessionStorage();
-    const auth = new AuthController(authApi, storage);
-    return {
-      auth,
-      lefit: new LeFitController(
-        lefitApi,
-        () => auth.getState().session?.account,
-      ),
-      notices: new NotificationCenter(),
+      window.appPlatform?.apiUrl ||
+      config.defaultApiUrl ||
+      undefined;
+    const inApp = new InAppNotifications();
+    const platform: PlatformCapabilities = {
+      platform: window.appPlatform?.platform ?? "web",
+      ...(apiUrl ? { apiUrl } : {}),
+      storage: window.appPlatform?.storage ?? new BrowserSessionStorage(),
+      notifications: inApp,
     };
+    const authApi = apiUrl ? new RemoteAuthApi(apiUrl) : new MockAuthApi();
+    const getToken = () =>
+      authApi instanceof RemoteAuthApi ? authApi.getToken() : undefined;
+    const auth = new AuthController(authApi, platform.storage);
+    const files = apiUrl ? new RemoteFileApi(apiUrl, getToken) : undefined;
+    const notices = new NotificationCenter(inApp);
+    return { platform, apiUrl, getToken, auth, files, notices };
   });
+
+  const translate = useMemo(
+    () => createTranslator(config.messages),
+    [config.messages],
+  );
+
   const value = useMemo<AppContextValue>(
     () => ({
+      config,
       ...services,
       settings,
       setSettings,
       t: (key) => translate(settings.locale, key),
     }),
-    [services, settings],
+    [config, services, settings, translate],
   );
 
   useEffect(() => {
@@ -92,18 +127,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
+export function NavigationProvider({
+  value,
+  children,
+}: {
+  value: ShellNavigationState;
+  children: ReactNode;
+}) {
+  return (
+    <NavigationContext.Provider value={value}>
+      {children}
+    </NavigationContext.Provider>
+  );
+}
+
 export function useApp() {
   const value = useContext(AppContext);
   if (!value) throw new Error("useApp must be used inside AppProvider");
   return value;
 }
 
+export function useShellNavigation() {
+  const value = useContext(NavigationContext);
+  if (!value) {
+    throw new Error("useShellNavigation must be used inside AppShell");
+  }
+  return value;
+}
+
 export function useAuthState() {
   const { auth } = useApp();
   return useSyncExternalStore(auth.subscribe, auth.getState, auth.getState);
-}
-
-export function useLeFitState() {
-  const { lefit } = useApp();
-  return useSyncExternalStore(lefit.subscribe, lefit.getState, lefit.getState);
 }

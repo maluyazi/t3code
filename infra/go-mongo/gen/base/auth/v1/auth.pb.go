@@ -306,6 +306,50 @@ func (x *SignInWithPhoneRequest) GetCode() string {
 	return ""
 }
 
+type SignInWithPhoneResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignInWithPhoneResponse) Reset() {
+	*x = SignInWithPhoneResponse{}
+	mi := &file_base_auth_v1_auth_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignInWithPhoneResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignInWithPhoneResponse) ProtoMessage() {}
+
+func (x *SignInWithPhoneResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_base_auth_v1_auth_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignInWithPhoneResponse.ProtoReflect.Descriptor instead.
+func (*SignInWithPhoneResponse) Descriptor() ([]byte, []int) {
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SignInWithPhoneResponse) GetSession() *Session {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
 type SignInWithPasswordRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
@@ -316,7 +360,7 @@ type SignInWithPasswordRequest struct {
 
 func (x *SignInWithPasswordRequest) Reset() {
 	*x = SignInWithPasswordRequest{}
-	mi := &file_base_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -328,7 +372,7 @@ func (x *SignInWithPasswordRequest) String() string {
 func (*SignInWithPasswordRequest) ProtoMessage() {}
 
 func (x *SignInWithPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_base_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -341,7 +385,7 @@ func (x *SignInWithPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignInWithPasswordRequest.ProtoReflect.Descriptor instead.
 func (*SignInWithPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SignInWithPasswordRequest) GetEmail() string {
@@ -358,6 +402,50 @@ func (x *SignInWithPasswordRequest) GetPassword() string {
 	return ""
 }
 
+type SignInWithPasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignInWithPasswordResponse) Reset() {
+	*x = SignInWithPasswordResponse{}
+	mi := &file_base_auth_v1_auth_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignInWithPasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignInWithPasswordResponse) ProtoMessage() {}
+
+func (x *SignInWithPasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_base_auth_v1_auth_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignInWithPasswordResponse.ProtoReflect.Descriptor instead.
+func (*SignInWithPasswordResponse) Descriptor() ([]byte, []int) {
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SignInWithPasswordResponse) GetSession() *Session {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
 type GetSessionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -366,7 +454,7 @@ type GetSessionRequest struct {
 
 func (x *GetSessionRequest) Reset() {
 	*x = GetSessionRequest{}
-	mi := &file_base_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -378,7 +466,7 @@ func (x *GetSessionRequest) String() string {
 func (*GetSessionRequest) ProtoMessage() {}
 
 func (x *GetSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_base_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -391,7 +479,51 @@ func (x *GetSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSessionRequest.ProtoReflect.Descriptor instead.
 func (*GetSessionRequest) Descriptor() ([]byte, []int) {
-	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{8}
+}
+
+type GetSessionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSessionResponse) Reset() {
+	*x = GetSessionResponse{}
+	mi := &file_base_auth_v1_auth_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSessionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSessionResponse) ProtoMessage() {}
+
+func (x *GetSessionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_base_auth_v1_auth_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSessionResponse.ProtoReflect.Descriptor instead.
+func (*GetSessionResponse) Descriptor() ([]byte, []int) {
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetSessionResponse) GetSession() *Session {
+	if x != nil {
+		return x.Session
+	}
+	return nil
 }
 
 type UpdateProfileRequest struct {
@@ -403,7 +535,7 @@ type UpdateProfileRequest struct {
 
 func (x *UpdateProfileRequest) Reset() {
 	*x = UpdateProfileRequest{}
-	mi := &file_base_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -415,7 +547,7 @@ func (x *UpdateProfileRequest) String() string {
 func (*UpdateProfileRequest) ProtoMessage() {}
 
 func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_base_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -428,7 +560,7 @@ func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdateProfileRequest) Descriptor() ([]byte, []int) {
-	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{7}
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UpdateProfileRequest) GetDisplayName() string {
@@ -436,6 +568,50 @@ func (x *UpdateProfileRequest) GetDisplayName() string {
 		return x.DisplayName
 	}
 	return ""
+}
+
+type UpdateProfileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Account       *Account               `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProfileResponse) Reset() {
+	*x = UpdateProfileResponse{}
+	mi := &file_base_auth_v1_auth_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProfileResponse) ProtoMessage() {}
+
+func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_base_auth_v1_auth_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProfileResponse.ProtoReflect.Descriptor instead.
+func (*UpdateProfileResponse) Descriptor() ([]byte, []int) {
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *UpdateProfileResponse) GetAccount() *Account {
+	if x != nil {
+		return x.Account
+	}
+	return nil
 }
 
 type SignOutRequest struct {
@@ -446,7 +622,7 @@ type SignOutRequest struct {
 
 func (x *SignOutRequest) Reset() {
 	*x = SignOutRequest{}
-	mi := &file_base_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -458,7 +634,7 @@ func (x *SignOutRequest) String() string {
 func (*SignOutRequest) ProtoMessage() {}
 
 func (x *SignOutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_base_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -471,7 +647,7 @@ func (x *SignOutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignOutRequest.ProtoReflect.Descriptor instead.
 func (*SignOutRequest) Descriptor() ([]byte, []int) {
-	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{8}
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{12}
 }
 
 type SignOutResponse struct {
@@ -482,7 +658,7 @@ type SignOutResponse struct {
 
 func (x *SignOutResponse) Reset() {
 	*x = SignOutResponse{}
-	mi := &file_base_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -494,7 +670,7 @@ func (x *SignOutResponse) String() string {
 func (*SignOutResponse) ProtoMessage() {}
 
 func (x *SignOutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_base_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_base_auth_v1_auth_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -507,7 +683,7 @@ func (x *SignOutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignOutResponse.ProtoReflect.Descriptor instead.
 func (*SignOutResponse) Descriptor() ([]byte, []int) {
-	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{9}
+	return file_base_auth_v1_auth_proto_rawDescGZIP(), []int{13}
 }
 
 var File_base_auth_v1_auth_proto protoreflect.FileDescriptor
@@ -534,22 +710,30 @@ const file_base_auth_v1_auth_proto_rawDesc = "" +
 	"\x12expires_in_seconds\x18\x01 \x01(\x05R\x10expiresInSeconds\"B\n" +
 	"\x16SignInWithPhoneRequest\x12\x14\n" +
 	"\x05phone\x18\x01 \x01(\tR\x05phone\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\tR\x04code\"M\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\"J\n" +
+	"\x17SignInWithPhoneResponse\x12/\n" +
+	"\asession\x18\x01 \x01(\v2\x15.base.auth.v1.SessionR\asession\"M\n" +
 	"\x19SignInWithPasswordRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x13\n" +
-	"\x11GetSessionRequest\"9\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"M\n" +
+	"\x1aSignInWithPasswordResponse\x12/\n" +
+	"\asession\x18\x01 \x01(\v2\x15.base.auth.v1.SessionR\asession\"\x13\n" +
+	"\x11GetSessionRequest\"E\n" +
+	"\x12GetSessionResponse\x12/\n" +
+	"\asession\x18\x01 \x01(\v2\x15.base.auth.v1.SessionR\asession\"9\n" +
 	"\x14UpdateProfileRequest\x12!\n" +
-	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\"\x10\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\"H\n" +
+	"\x15UpdateProfileResponse\x12/\n" +
+	"\aaccount\x18\x01 \x01(\v2\x15.base.auth.v1.AccountR\aaccount\"\x10\n" +
 	"\x0eSignOutRequest\"\x11\n" +
-	"\x0fSignOutResponse2\xe7\x03\n" +
+	"\x0fSignOutResponse2\xa3\x04\n" +
 	"\vAuthService\x12X\n" +
-	"\rSendPhoneCode\x12\".base.auth.v1.SendPhoneCodeRequest\x1a#.base.auth.v1.SendPhoneCodeResponse\x12N\n" +
-	"\x0fSignInWithPhone\x12$.base.auth.v1.SignInWithPhoneRequest\x1a\x15.base.auth.v1.Session\x12T\n" +
-	"\x12SignInWithPassword\x12'.base.auth.v1.SignInWithPasswordRequest\x1a\x15.base.auth.v1.Session\x12D\n" +
+	"\rSendPhoneCode\x12\".base.auth.v1.SendPhoneCodeRequest\x1a#.base.auth.v1.SendPhoneCodeResponse\x12^\n" +
+	"\x0fSignInWithPhone\x12$.base.auth.v1.SignInWithPhoneRequest\x1a%.base.auth.v1.SignInWithPhoneResponse\x12g\n" +
+	"\x12SignInWithPassword\x12'.base.auth.v1.SignInWithPasswordRequest\x1a(.base.auth.v1.SignInWithPasswordResponse\x12O\n" +
 	"\n" +
-	"GetSession\x12\x1f.base.auth.v1.GetSessionRequest\x1a\x15.base.auth.v1.Session\x12J\n" +
-	"\rUpdateProfile\x12\".base.auth.v1.UpdateProfileRequest\x1a\x15.base.auth.v1.Account\x12F\n" +
+	"GetSession\x12\x1f.base.auth.v1.GetSessionRequest\x1a .base.auth.v1.GetSessionResponse\x12X\n" +
+	"\rUpdateProfile\x12\".base.auth.v1.UpdateProfileRequest\x1a#.base.auth.v1.UpdateProfileResponse\x12F\n" +
 	"\aSignOut\x12\x1c.base.auth.v1.SignOutRequest\x1a\x1d.base.auth.v1.SignOutResponseB,Z*app/infra/go-mongo/gen/base/auth/v1;authv1b\x06proto3"
 
 var (
@@ -564,41 +748,49 @@ func file_base_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_base_auth_v1_auth_proto_rawDescData
 }
 
-var file_base_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_base_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_base_auth_v1_auth_proto_goTypes = []any{
-	(*Account)(nil),                   // 0: base.auth.v1.Account
-	(*Session)(nil),                   // 1: base.auth.v1.Session
-	(*SendPhoneCodeRequest)(nil),      // 2: base.auth.v1.SendPhoneCodeRequest
-	(*SendPhoneCodeResponse)(nil),     // 3: base.auth.v1.SendPhoneCodeResponse
-	(*SignInWithPhoneRequest)(nil),    // 4: base.auth.v1.SignInWithPhoneRequest
-	(*SignInWithPasswordRequest)(nil), // 5: base.auth.v1.SignInWithPasswordRequest
-	(*GetSessionRequest)(nil),         // 6: base.auth.v1.GetSessionRequest
-	(*UpdateProfileRequest)(nil),      // 7: base.auth.v1.UpdateProfileRequest
-	(*SignOutRequest)(nil),            // 8: base.auth.v1.SignOutRequest
-	(*SignOutResponse)(nil),           // 9: base.auth.v1.SignOutResponse
-	(*timestamppb.Timestamp)(nil),     // 10: google.protobuf.Timestamp
+	(*Account)(nil),                    // 0: base.auth.v1.Account
+	(*Session)(nil),                    // 1: base.auth.v1.Session
+	(*SendPhoneCodeRequest)(nil),       // 2: base.auth.v1.SendPhoneCodeRequest
+	(*SendPhoneCodeResponse)(nil),      // 3: base.auth.v1.SendPhoneCodeResponse
+	(*SignInWithPhoneRequest)(nil),     // 4: base.auth.v1.SignInWithPhoneRequest
+	(*SignInWithPhoneResponse)(nil),    // 5: base.auth.v1.SignInWithPhoneResponse
+	(*SignInWithPasswordRequest)(nil),  // 6: base.auth.v1.SignInWithPasswordRequest
+	(*SignInWithPasswordResponse)(nil), // 7: base.auth.v1.SignInWithPasswordResponse
+	(*GetSessionRequest)(nil),          // 8: base.auth.v1.GetSessionRequest
+	(*GetSessionResponse)(nil),         // 9: base.auth.v1.GetSessionResponse
+	(*UpdateProfileRequest)(nil),       // 10: base.auth.v1.UpdateProfileRequest
+	(*UpdateProfileResponse)(nil),      // 11: base.auth.v1.UpdateProfileResponse
+	(*SignOutRequest)(nil),             // 12: base.auth.v1.SignOutRequest
+	(*SignOutResponse)(nil),            // 13: base.auth.v1.SignOutResponse
+	(*timestamppb.Timestamp)(nil),      // 14: google.protobuf.Timestamp
 }
 var file_base_auth_v1_auth_proto_depIdxs = []int32{
-	10, // 0: base.auth.v1.Account.created_at:type_name -> google.protobuf.Timestamp
-	10, // 1: base.auth.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
+	14, // 0: base.auth.v1.Account.created_at:type_name -> google.protobuf.Timestamp
+	14, // 1: base.auth.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: base.auth.v1.Session.account:type_name -> base.auth.v1.Account
-	2,  // 3: base.auth.v1.AuthService.SendPhoneCode:input_type -> base.auth.v1.SendPhoneCodeRequest
-	4,  // 4: base.auth.v1.AuthService.SignInWithPhone:input_type -> base.auth.v1.SignInWithPhoneRequest
-	5,  // 5: base.auth.v1.AuthService.SignInWithPassword:input_type -> base.auth.v1.SignInWithPasswordRequest
-	6,  // 6: base.auth.v1.AuthService.GetSession:input_type -> base.auth.v1.GetSessionRequest
-	7,  // 7: base.auth.v1.AuthService.UpdateProfile:input_type -> base.auth.v1.UpdateProfileRequest
-	8,  // 8: base.auth.v1.AuthService.SignOut:input_type -> base.auth.v1.SignOutRequest
-	3,  // 9: base.auth.v1.AuthService.SendPhoneCode:output_type -> base.auth.v1.SendPhoneCodeResponse
-	1,  // 10: base.auth.v1.AuthService.SignInWithPhone:output_type -> base.auth.v1.Session
-	1,  // 11: base.auth.v1.AuthService.SignInWithPassword:output_type -> base.auth.v1.Session
-	1,  // 12: base.auth.v1.AuthService.GetSession:output_type -> base.auth.v1.Session
-	0,  // 13: base.auth.v1.AuthService.UpdateProfile:output_type -> base.auth.v1.Account
-	9,  // 14: base.auth.v1.AuthService.SignOut:output_type -> base.auth.v1.SignOutResponse
-	9,  // [9:15] is the sub-list for method output_type
-	3,  // [3:9] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	1,  // 3: base.auth.v1.SignInWithPhoneResponse.session:type_name -> base.auth.v1.Session
+	1,  // 4: base.auth.v1.SignInWithPasswordResponse.session:type_name -> base.auth.v1.Session
+	1,  // 5: base.auth.v1.GetSessionResponse.session:type_name -> base.auth.v1.Session
+	0,  // 6: base.auth.v1.UpdateProfileResponse.account:type_name -> base.auth.v1.Account
+	2,  // 7: base.auth.v1.AuthService.SendPhoneCode:input_type -> base.auth.v1.SendPhoneCodeRequest
+	4,  // 8: base.auth.v1.AuthService.SignInWithPhone:input_type -> base.auth.v1.SignInWithPhoneRequest
+	6,  // 9: base.auth.v1.AuthService.SignInWithPassword:input_type -> base.auth.v1.SignInWithPasswordRequest
+	8,  // 10: base.auth.v1.AuthService.GetSession:input_type -> base.auth.v1.GetSessionRequest
+	10, // 11: base.auth.v1.AuthService.UpdateProfile:input_type -> base.auth.v1.UpdateProfileRequest
+	12, // 12: base.auth.v1.AuthService.SignOut:input_type -> base.auth.v1.SignOutRequest
+	3,  // 13: base.auth.v1.AuthService.SendPhoneCode:output_type -> base.auth.v1.SendPhoneCodeResponse
+	5,  // 14: base.auth.v1.AuthService.SignInWithPhone:output_type -> base.auth.v1.SignInWithPhoneResponse
+	7,  // 15: base.auth.v1.AuthService.SignInWithPassword:output_type -> base.auth.v1.SignInWithPasswordResponse
+	9,  // 16: base.auth.v1.AuthService.GetSession:output_type -> base.auth.v1.GetSessionResponse
+	11, // 17: base.auth.v1.AuthService.UpdateProfile:output_type -> base.auth.v1.UpdateProfileResponse
+	13, // 18: base.auth.v1.AuthService.SignOut:output_type -> base.auth.v1.SignOutResponse
+	13, // [13:19] is the sub-list for method output_type
+	7,  // [7:13] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_base_auth_v1_auth_proto_init() }
@@ -612,7 +804,7 @@ func file_base_auth_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_base_auth_v1_auth_proto_rawDesc), len(file_base_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

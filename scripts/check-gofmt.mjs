@@ -2,8 +2,11 @@ import { spawnSync } from "node:child_process";
 
 const roots = [
   "infra/go-mongo/cmd",
-  "infra/go-mongo/internal",
+  "infra/go-mongo/pkg",
   "infra/go-mongo/e2e",
+  "services/lefit/cmd",
+  "services/lefit/internal",
+  "services/lefit/e2e",
 ];
 const result = spawnSync("gofmt", ["-l", ...roots], { encoding: "utf8" });
 if (result.error) throw result.error;

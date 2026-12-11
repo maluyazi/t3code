@@ -1,117 +1,125 @@
-import { OrderStatus } from "@app/api/lefit/payment/v1/payment_pb.ts";
-import { useApp, useLeFitState } from "../state";
-import { cardStatus, date, fullDate, money, orderStatus } from "./format";
+import {
+  CardStatus,
+  OrderStatus,
+} from "@app/api/lefit/payment/v1/payment_pb.ts";
+import {
+  cardStatusLabel,
+  formatDateTime,
+  formatDay,
+  formatMoney,
+  orderStatusLabel,
+} from "@app/lefit-core";
+import { useApp } from "../state";
+import { useLeFit, useLeFitState } from "./context";
 
 export function Membership() {
-  const { lefit, notices, t } = useApp();
+  const { notices, t } = useApp();
+  const lefit = useLeFit();
   const state = useLeFitState();
-  async function purchase(productId: string) {
-    await lefit.purchase(productId);
+
+  async function buy(productId: string) {
+    await lefit.purchase(productId, "succeeded");
     notices.push(t("paid"), t("membership"));
   }
+
   return (
-    <div className="stack-layout">
-      <section>
+    <div className="stack">
+      <section className="card content-card">
         <div className="section-heading">
-          <div>
-            <h2>{t("membership")}</h2>
-            <p>Single-store access. Every successful purchase adds 30 days.</p>
-          </div>
+          <h2>{t("membership")}</h2>
         </div>
-        {state.cards.length === 0 ? (
-          <div className="card empty-state">
-            <p>{t("buyMembership")}</p>
+        {state.member.cards.length === 0 ? (
+          <div className="empty-state">
+            ▭<p>{t("buyMembership")}</p>
           </div>
         ) : (
           <div className="card-grid">
-            {state.cards.map((card) => (
-              <article className="card membership-card" key={card.id}>
-                <span className="eyebrow">PACE MEMBERSHIP</span>
-                <h2>{card.storeName}</h2>
-                <div className="membership-validity">
-                  <span>{t("validUntil")}</span>
-                  <strong>{fullDate(card.expiresAt)}</strong>
+            {state.member.cards.map((card) => (
+              <article className="membership-card" key={card.id}>
+                <div className="section-heading">
+                  <strong>{card.storeName}</strong>
+                  <span
+                    className={`badge ${card.status === CardStatus.ACTIVE ? "success" : "danger"}`}
+                  >
+                    {cardStatusLabel(card.status, t)}
+                  </span>
                 </div>
-                <span
-                  className={`badge ${card.status === 1 ? "success" : "danger"}`}
-                >
-                  {cardStatus(card.status, t)}
-                </span>
+                <p>
+                  {t("validUntil")} {formatDay(card.expiresAt)}
+                </p>
               </article>
             ))}
           </div>
         )}
       </section>
-      <section>
+
+      <section className="card content-card">
         <div className="section-heading">
-          <div>
-            <h2>{t("buyMembership")}</h2>
-            <p>
-              Mock payment is explicit in development. No automatic renewal.
-            </p>
-          </div>
+          <h2>{t("buyMembership")}</h2>
         </div>
-        <div className="product-grid">
-          {state.products
-            .filter((product) => product.active)
-            .map((product) => (
-              <article className="card product-card" key={product.id}>
-                <span className="badge success">30 DAYS</span>
-                <h3>{product.name}</h3>
-                <p>{product.storeName}</p>
-                <strong className="price">{money(product.priceCents)}</strong>
-                <button
-                  className="button primary wide"
-                  disabled={state.pending}
-                  onClick={() => void purchase(product.id)}
-                >
-                  {t("pay")} · {money(product.priceCents)}
-                </button>
-                <button
-                  className="button text-button"
-                  disabled={state.pending}
-                  onClick={() => void lefit.purchase(product.id, "failed")}
-                >
-                  Simulate failed payment
-                </button>
-              </article>
-            ))}
+        <div className="card-grid">
+          {state.catalog.products.map((product) => (
+            <article className="card product-card" key={product.id}>
+              <strong>{product.name}</strong>
+              <p>
+                {product.storeName} · {product.durationDays}d
+              </p>
+              <button
+                className="button primary"
+                disabled={state.pending}
+                onClick={() => void buy(product.id)}
+              >
+                {t("pay")} · {formatMoney(product.priceCents)}
+              </button>
+            </article>
+          ))}
         </div>
       </section>
+
       <section className="card content-card">
         <div className="section-heading">
           <h2>{t("orders")}</h2>
         </div>
-        {state.orders.length === 0 ? (
-          <p className="muted">{t("noOrders")}</p>
+        {state.member.orders.length === 0 ? (
+          <div className="empty-state">
+            <p>{t("noOrders")}</p>
+          </div>
         ) : (
           <div className="data-list">
-            {state.orders.map((order) => (
+            {state.member.orders.map((order) => (
               <article className="data-row" key={order.id}>
                 <div className="data-primary">
                   <strong>{order.productName}</strong>
                   <span>
-                    {order.storeName} · {date(order.createdAt)}
+                    {order.storeName} · {formatMoney(order.priceCents)} ·{" "}
+                    {formatDateTime(order.createdAt)}
                   </span>
                 </div>
-                <strong>{money(order.priceCents)}</strong>
-                <span className="badge success">{orderStatus(order, t)}</span>
-                {order.status === OrderStatus.PENDING && (
-                  <div className="button-group">
-                    <button
-                      className="button primary"
-                      onClick={() => void lefit.pay(order.id)}
-                    >
-                      {t("pay")}
-                    </button>
-                    <button
-                      className="button ghost"
-                      onClick={() => void lefit.cancelOrder(order.id)}
-                    >
-                      {t("cancel")}
-                    </button>
-                  </div>
-                )}
+                <div className="data-actions">
+                  <span
+                    className={`badge ${order.status === OrderStatus.PAID ? "success" : "danger"}`}
+                  >
+                    {orderStatusLabel(order.status, t)}
+                  </span>
+                  {order.status === OrderStatus.PENDING && (
+                    <>
+                      <button
+                        className="button primary"
+                        disabled={state.pending}
+                        onClick={() => void lefit.payPendingOrder(order.id)}
+                      >
+                        {t("pay")}
+                      </button>
+                      <button
+                        className="button ghost"
+                        disabled={state.pending}
+                        onClick={() => void lefit.cancelOrder(order.id)}
+                      >
+                        {t("cancel")}
+                      </button>
+                    </>
+                  )}
+                </div>
               </article>
             ))}
           </div>

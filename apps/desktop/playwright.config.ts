@@ -6,7 +6,7 @@ export default defineConfig({
   timeout: 90_000,
   webServer: [
     {
-      command: "pnpm --dir ../../infra/go-mongo dev",
+      command: "pnpm --dir ../../services/lefit dev",
       url: "http://127.0.0.1:8080/health",
       reuseExistingServer: false,
       timeout: 120_000,

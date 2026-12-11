@@ -2,22 +2,22 @@ syntax = "proto3";
 
 package lefit.booking.v1;
 
-option go_package = "app/infra/go-mongo/gen/lefit/booking/v1;bookingv1";
+option go_package = "app/services/lefit/gen/lefit/booking/v1;bookingv1";
 
 import "google/protobuf/timestamp.proto";
 
 service BookingService {
   rpc ListStores(ListStoresRequest) returns (ListStoresResponse);
-  rpc CreateStore(CreateStoreRequest) returns (Store);
-  rpc UpdateStore(UpdateStoreRequest) returns (Store);
+  rpc CreateStore(CreateStoreRequest) returns (CreateStoreResponse);
+  rpc UpdateStore(UpdateStoreRequest) returns (UpdateStoreResponse);
   rpc ListCourses(ListCoursesRequest) returns (ListCoursesResponse);
-  rpc CreateCourse(CreateCourseRequest) returns (Course);
-  rpc UpdateCourse(UpdateCourseRequest) returns (Course);
+  rpc CreateCourse(CreateCourseRequest) returns (CreateCourseResponse);
+  rpc UpdateCourse(UpdateCourseRequest) returns (UpdateCourseResponse);
   rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
-  rpc CreateSession(CreateSessionRequest) returns (ClassSession);
-  rpc CancelSession(CancelSessionRequest) returns (ClassSession);
-  rpc CreateBooking(CreateBookingRequest) returns (Booking);
-  rpc CancelBooking(CancelBookingRequest) returns (Booking);
+  rpc CreateSession(CreateSessionRequest) returns (CreateSessionResponse);
+  rpc CancelSession(CancelSessionRequest) returns (CancelSessionResponse);
+  rpc CreateBooking(CreateBookingRequest) returns (CreateBookingResponse);
+  rpc CancelBooking(CancelBookingRequest) returns (CancelBookingResponse);
   rpc ListMyBookings(ListMyBookingsRequest) returns (ListMyBookingsResponse);
   rpc ListSessionBookings(ListSessionBookingsRequest) returns (ListSessionBookingsResponse);
 }
@@ -28,10 +28,33 @@ message Store {
   string address = 3;
   google.protobuf.Timestamp created_at = 4;
 }
-message CreateStoreRequest { string name = 1; string address = 2; }
-message UpdateStoreRequest { string id = 1; string name = 2; string address = 3; }
-message ListStoresRequest { int32 page_size = 1; string page_token = 2; }
-message ListStoresResponse { repeated Store stores = 1; string next_page_token = 2; }
+
+message CreateStoreRequest {
+  string name = 1;
+  string address = 2;
+  string idempotency_key = 3;
+}
+message CreateStoreResponse {
+  Store store = 1;
+}
+
+message UpdateStoreRequest {
+  string id = 1;
+  string name = 2;
+  string address = 3;
+}
+message UpdateStoreResponse {
+  Store store = 1;
+}
+
+message ListStoresRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+message ListStoresResponse {
+  repeated Store stores = 1;
+  string next_page_token = 2;
+}
 
 message Course {
   string id = 1;
@@ -40,10 +63,37 @@ message Course {
   string coach_name = 4;
   string coach_bio = 5;
 }
-message CreateCourseRequest { string name = 1; string description = 2; string coach_name = 3; string coach_bio = 4; }
-message UpdateCourseRequest { string id = 1; string name = 2; string description = 3; string coach_name = 4; string coach_bio = 5; }
-message ListCoursesRequest { int32 page_size = 1; string page_token = 2; }
-message ListCoursesResponse { repeated Course courses = 1; string next_page_token = 2; }
+
+message CreateCourseRequest {
+  string name = 1;
+  string description = 2;
+  string coach_name = 3;
+  string coach_bio = 4;
+  string idempotency_key = 5;
+}
+message CreateCourseResponse {
+  Course course = 1;
+}
+
+message UpdateCourseRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string coach_name = 4;
+  string coach_bio = 5;
+}
+message UpdateCourseResponse {
+  Course course = 1;
+}
+
+message ListCoursesRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+message ListCoursesResponse {
+  repeated Course courses = 1;
+  string next_page_token = 2;
+}
 
 message ClassSession {
   string id = 1;
@@ -58,21 +108,50 @@ message ClassSession {
   int32 booked_count = 10;
   google.protobuf.Timestamp cancelled_at = 11;
 }
+
 message CreateSessionRequest {
   string course_id = 1;
   string store_id = 2;
   google.protobuf.Timestamp starts_at = 3;
   google.protobuf.Timestamp ends_at = 4;
   int32 capacity = 5;
+  string idempotency_key = 6;
 }
+message CreateSessionResponse {
+  ClassSession session = 1;
+}
+
+message CancelSessionRequest {
+  string id = 1;
+}
+message CancelSessionResponse {
+  ClassSession session = 1;
+}
+
 message ListSessionsRequest {
   string store_id = 1;
   google.protobuf.Timestamp from = 2;
   int32 page_size = 3;
   string page_token = 4;
 }
-message ListSessionsResponse { repeated ClassSession sessions = 1; string next_page_token = 2; }
-message CancelSessionRequest { string id = 1; }
+message ListSessionsResponse {
+  repeated ClassSession sessions = 1;
+  string next_page_token = 2;
+}
+
+enum BookingStatus {
+  BOOKING_STATUS_UNSPECIFIED = 0;
+  BOOKING_STATUS_BOOKED = 1;
+  BOOKING_STATUS_CANCELLED = 2;
+  BOOKING_STATUS_COMPLETED = 3;
+}
+
+enum CancellationReason {
+  CANCELLATION_REASON_UNSPECIFIED = 0;
+  CANCELLATION_REASON_MEMBER_CANCELLED = 1;
+  CANCELLATION_REASON_CLASS_CANCELLED = 2;
+  CANCELLATION_REASON_MEMBERSHIP_REFUND = 3;
+}
 
 message Booking {
   string id = 1;
@@ -85,14 +164,38 @@ message Booking {
   google.protobuf.Timestamp starts_at = 8;
   google.protobuf.Timestamp ends_at = 9;
   BookingStatus status = 10;
-  string cancellation_reason = 11;
+  CancellationReason cancellation_reason = 11;
   google.protobuf.Timestamp created_at = 12;
   google.protobuf.Timestamp cancelled_at = 13;
 }
-enum BookingStatus { BOOKING_STATUS_UNSPECIFIED = 0; BOOKING_STATUS_BOOKED = 1; BOOKING_STATUS_CANCELLED = 2; BOOKING_STATUS_COMPLETED = 3; }
-message CreateBookingRequest { string session_id = 1; string idempotency_key = 2; }
-message CancelBookingRequest { string booking_id = 1; }
-message ListMyBookingsRequest { int32 page_size = 1; string page_token = 2; }
-message ListMyBookingsResponse { repeated Booking bookings = 1; string next_page_token = 2; }
-message ListSessionBookingsRequest { string session_id = 1; }
-message ListSessionBookingsResponse { repeated Booking bookings = 1; }
+
+message CreateBookingRequest {
+  string session_id = 1;
+  string idempotency_key = 2;
+}
+message CreateBookingResponse {
+  Booking booking = 1;
+}
+
+message CancelBookingRequest {
+  string booking_id = 1;
+}
+message CancelBookingResponse {
+  Booking booking = 1;
+}
+
+message ListMyBookingsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+message ListMyBookingsResponse {
+  repeated Booking bookings = 1;
+  string next_page_token = 2;
+}
+
+message ListSessionBookingsRequest {
+  string session_id = 1;
+}
+message ListSessionBookingsResponse {
+  repeated Booking bookings = 1;
+}

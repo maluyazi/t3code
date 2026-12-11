@@ -1,0 +1,460 @@
+﻿.workspace-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin: -20px 0 20px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface-muted);
+}
+.workspace-switch button {
+  padding: 7px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.workspace-switch button.selected {
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 800;
+}
+.nav-divider {
+  height: 1px;
+  margin: 14px 8px;
+  background: var(--border);
+}
+.business-error {
+  margin: -14px 0 22px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.toolbar select {
+  width: min(430px, 100%);
+}
+.muted {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.subtle-note {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.badge.danger {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+.session-grid {
+  display: grid;
+  gap: 16px;
+}
+.session-card {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  overflow: hidden;
+}
+.session-time {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 26px 20px;
+  background: var(--surface-muted);
+}
+.session-time strong {
+  color: var(--primary);
+  font-size: 15px;
+}
+.session-time span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.session-body {
+  padding: 24px 26px;
+}
+.session-body .section-heading {
+  margin-bottom: 12px;
+}
+.session-body h2 {
+  font-size: 20px;
+}
+.session-body p {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+.session-description {
+  max-width: 580px;
+}
+.session-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+}
+.session-footer > span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.stack-layout {
+  display: grid;
+  gap: 30px;
+}
+.card-grid,
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.membership-card {
+  position: relative;
+  min-height: 190px;
+  padding: 24px;
+  overflow: hidden;
+  background: #173c2d;
+  color: #f3fff7;
+  border-color: transparent;
+}
+.membership-card::after {
+  content: "P";
+  position: absolute;
+  right: -8px;
+  bottom: -55px;
+  color: rgb(255 255 255 / 6%);
+  font-family: Georgia, serif;
+  font-size: 200px;
+  font-style: italic;
+}
+.membership-card .eyebrow {
+  color: #9ee6bc;
+}
+.membership-card h2 {
+  margin-top: 28px;
+}
+.membership-validity {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+.membership-validity span {
+  color: #a8bdb1;
+  font-size: 10px;
+}
+.membership-validity strong {
+  font-size: 17px;
+}
+.product-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+}
+.product-card h3,
+.product-card p {
+  margin: 4px 0 0;
+}
+.product-card .price {
+  margin: 10px 0;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+.product-card .wide {
+  margin-top: auto;
+}
+.text-button {
+  align-self: center;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.data-list {
+  display: grid;
+}
+.data-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 74px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.data-row > * {
+  flex: 0 0 auto;
+}
+.data-primary {
+  display: flex;
+  flex: 1 1 auto !important;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 120px;
+}
+.data-primary strong {
+  font-size: 14px;
+}
+.data-primary span,
+.data-row time {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.button-group {
+  display: flex;
+  gap: 6px;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.admin-card {
+  padding: 24px;
+}
+.admin-card h2 {
+  margin-bottom: 24px;
+  font-size: 18px;
+}
+.admin-card .form-stack {
+  gap: 14px;
+}
+.admin-span {
+  grid-column: 1 / -1;
+}
+.form-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+textarea {
+  width: 100%;
+  padding: 11px 12px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+th {
+  padding: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+td {
+  padding: 14px 12px;
+  border-top: 1px solid var(--border);
+}
+td strong,
+td small {
+  display: block;
+}
+td small {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+.entry-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(260px, 0.8fr);
+  gap: 22px;
+}
+.pass-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px;
+  text-align: center;
+}
+.pass-card h2 {
+  margin-bottom: 22px;
+}
+.pass-card select {
+  margin-bottom: 20px;
+}
+.qr-code {
+  display: block;
+  width: 260px;
+  height: 260px;
+  border-radius: 14px;
+}
+.qr-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--surface-muted);
+}
+.pass-expiry {
+  margin: 18px 0 0;
+  font-size: 12px;
+}
+.pass-instructions {
+  align-self: start;
+  padding: 30px;
+}
+.pass-instructions h2 {
+  font-size: 26px;
+}
+.pass-instructions ol {
+  padding-left: 20px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 2;
+}
+.pass-instructions p,
+.pass-instructions details {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.pass-instructions details {
+  margin-top: 24px;
+}
+.pass-instructions summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+.pass-instructions details label {
+  margin-top: 12px;
+}
+.pass-instructions textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  word-break: break-all;
+}
+.verification-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 18px;
+  border-radius: 10px;
+}
+.verification-result.allowed {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+}
+.verification-result.denied {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+.access-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.access-dot.allowed {
+  background: var(--success);
+}
+.access-dot.denied {
+  background: var(--danger);
+}
+
+@media (max-width: 800px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+  .login-intro {
+    display: none;
+  }
+  .login-panel {
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .app-shell {
+    grid-template-columns: 76px 1fr;
+  }
+  .sidebar {
+    padding: 24px 10px 16px;
+  }
+  .sidebar .brand {
+    padding: 0 12px 30px;
+  }
+  .sidebar .brand > span:last-child,
+  .account-card > div:last-child {
+    display: none;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 12px;
+    font-size: 0;
+  }
+  .nav-item span {
+    font-size: 18px;
+  }
+  .account-card {
+    justify-content: center;
+  }
+  .main-content {
+    padding: 26px 18px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-span {
+    grid-column: auto;
+  }
+  .entry-layout {
+    grid-template-columns: 1fr;
+  }
+  .pass-instructions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .session-card {
+    grid-template-columns: 1fr;
+  }
+  .session-time {
+    padding: 16px 20px;
+  }
+  .data-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .data-primary {
+    flex-basis: 100% !important;
+  }
+  .form-columns {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    gap: 12px;
+  }
+  .topbar h1 {
+    font-size: 22px;
+  }
+  .card-grid,
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

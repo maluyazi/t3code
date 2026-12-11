@@ -1,75 +1,62 @@
-import { useEffect, useState } from "react";
-import * as QRCode from "qrcode";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import QRCode from "qrcode";
 import { CardStatus } from "@app/api/lefit/payment/v1/payment_pb.ts";
-import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { displayError } from "@app/core";
-import { useApp, useLeFitState } from "../state";
-import { fullDate } from "./format";
+import { EntryPassController } from "@app/lefit-core";
+import { useApp } from "../state";
+import { useLeFit, useLeFitState } from "./context";
 
 export function EntryPass() {
-  const { lefit, t } = useApp();
+  const { t } = useApp();
+  const lefit = useLeFit();
   const state = useLeFitState();
-  const activeCards = state.cards.filter(
+  const activeCards = state.member.cards.filter(
     (card) => card.status === CardStatus.ACTIVE,
   );
   const [storeId, setStoreId] = useState("");
-  const [pass, setPass] = useState<{ token: string; expiresAt: Date }>();
-  const [image, setImage] = useState("");
-  const [error, setError] = useState("");
+  const [qrUrl, setQrUrl] = useState("");
+  const [controller] = useState(() => new EntryPassController(lefit));
+  const passState = useSyncExternalStore(
+    controller.subscribe,
+    controller.getState,
+    controller.getState,
+  );
 
   useEffect(() => {
-    if (!activeCards.some((card) => card.storeId === storeId))
-      setStoreId(activeCards[0]?.storeId ?? "");
+    if (!storeId && activeCards[0]) {
+      setStoreId(activeCards[0].storeId);
+    }
   }, [activeCards, storeId]);
 
   useEffect(() => {
-    if (!storeId) {
-      setPass(undefined);
-      setImage("");
+    controller.start(storeId);
+    return () => controller.stop();
+  }, [controller, storeId]);
+
+  useEffect(() => {
+    let alive = true;
+    if (!passState.token) {
+      setQrUrl("");
       return;
     }
-    let active = true;
-    const refresh = async () => {
-      setError("");
-      try {
-        const value = await lefit.createPass(storeId);
-        const image = await QRCode.toDataURL(value.token, {
-          width: 480,
-          margin: 2,
-          color: { dark: "#17201a", light: "#ffffff" },
-        });
-        if (!active) return;
-        setPass({
-          token: value.token,
-          expiresAt: value.expiresAt
-            ? timestampDate(value.expiresAt)
-            : new Date(),
-        });
-        setImage(image);
-      } catch (error) {
-        if (active) {
-          setError(displayError(error));
-          setPass(undefined);
-          setImage("");
-        }
-      }
-    };
-    void refresh();
-    const interval = window.setInterval(() => void refresh(), 45_000);
+    QRCode.toDataURL(passState.token, { width: 220, margin: 1 })
+      .then((url) => {
+        if (alive) setQrUrl(url);
+      })
+      .catch(() => {
+        if (alive) setQrUrl("");
+      });
     return () => {
-      active = false;
-      window.clearInterval(interval);
+      alive = false;
     };
-  }, [storeId, lefit]);
+  }, [passState.token]);
 
   return (
-    <section className="entry-layout">
-      <div className="card pass-card">
-        <span className="eyebrow">DYNAMIC · SINGLE USE</span>
-        <h2>
-          {activeCards.find((card) => card.storeId === storeId)?.storeName ??
-            t("entryPass")}
-        </h2>
+    <section className="card content-card">
+      <div className="section-heading">
+        <div>
+          <h2>{t("entryPass")}</h2>
+          <p>{t("passFooter")}</p>
+        </div>
         {activeCards.length > 1 && (
           <select
             aria-label={t("selectStore")}
@@ -83,58 +70,35 @@ export function EntryPass() {
             ))}
           </select>
         )}
-        {image ? (
-          <img className="qr-code" src={image} alt="Dynamic entry QR code" />
+      </div>
+
+      <div className="pass-stage">
+        {qrUrl ? (
+          <img
+            src={qrUrl}
+            alt="Dynamic entry QR code"
+            width={220}
+            height={220}
+          />
         ) : (
-          <div className="qr-code qr-placeholder">
-            <span className="spinner" />
+          <div className="empty-state">
+            ▦<p>{storeId ? t("loading") : t("buyMembership")}</p>
           </div>
         )}
-        {pass && (
-          <p className="pass-expiry">
-            Valid until {pass.expiresAt.toLocaleTimeString()} · Rotates
-            automatically
+        {passState.expiresAt && (
+          <p className="muted">
+            {t("validUntil")} {passState.expiresAt.toLocaleTimeString()}
           </p>
         )}
-        {error && (
+        {passState.error && (
           <p className="error" role="alert">
-            {error}
+            {passState.error}
           </p>
         )}
-        {!storeId && !state.loading && <p>{t("buyMembership")}</p>}
-      </div>
-      <div className="card pass-instructions">
-        <h2>Ready when you are.</h2>
-        <ol>
-          <li>Open this page at the store entrance.</li>
-          <li>Keep the app online while the staff verifies the code.</li>
-          <li>Each code can be accepted only once.</li>
-        </ol>
-        <p>
-          Membership cards and access eligibility are checked again by the
-          server. A screenshot is not a reusable credential.
-        </p>
-        {activeCards[0] && (
-          <p className="subtle-note">
-            {t("validUntil")}{" "}
-            {fullDate(
-              activeCards.find((card) => card.storeId === storeId)?.expiresAt,
-            )}
-          </p>
-        )}
-        <details>
-          <summary>Simulator token</summary>
-          <label>
-            {t("currentPass")}
-            <textarea
-              readOnly
-              value={pass?.token ?? ""}
-              aria-label={t("currentPass")}
-              rows={4}
-              onFocus={(event) => event.target.select()}
-            />
-          </label>
-        </details>
+        <label className="pass-token">
+          {t("currentPass")}
+          <input value={passState.token} readOnly />
+        </label>
       </div>
     </section>
   );

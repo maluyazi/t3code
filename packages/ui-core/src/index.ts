@@ -30,10 +30,11 @@ export const radii = { sm: 6, md: 12, lg: 20, pill: 999 } as const;
 
 export type Locale = "zh-CN" | "en-US";
 export type ThemePreference = "light" | "dark" | "system";
+export type MessageCatalog = Record<Locale, Record<string, string>>;
 
-const messages = {
+export const baseMessages = {
   "zh-CN": {
-    appName: "Pace 运动",
+    appName: "应用基础框架",
     welcome: "欢迎回来",
     signIn: "登录",
     signOut: "退出登录",
@@ -55,62 +56,25 @@ const messages = {
     system: "跟随系统",
     notifications: "通知",
     noNotifications: "暂无通知",
+    markAllRead: "全部已读",
     files: "文件",
     upload: "上传文件",
-    mockHint: "开发环境验证码为 123456。",
-    discover: "发现课程",
-    bookings: "我的预约",
-    membership: "会员卡",
-    entryPass: "进店码",
-    operations: "运营管理",
-    orders: "订单管理",
-    accessScanner: "扫码验证",
-    accessRecords: "入场记录",
-    selectStore: "选择门店",
-    book: "预约",
-    booked: "已预约",
-    cancel: "取消",
-    cancelled: "已取消",
-    completed: "已完成",
-    noSessions: "暂无可预约场次",
-    noBookings: "暂无预约记录",
-    buyMembership: "购买会员卡",
-    pay: "支付",
-    active: "有效",
-    expired: "已过期",
-    refunded: "已退款",
-    pending: "待支付",
-    paid: "已支付",
-    validUntil: "有效期至",
-    createStore: "新建门店",
-    createCourse: "新建课程",
-    createSession: "新建场次",
-    createProduct: "新建会员卡商品",
-    storeName: "门店名称",
-    address: "文字地址",
-    courseName: "课程名称",
-    description: "课程介绍",
-    coachName: "教练姓名",
-    coachBio: "教练介绍",
-    startTime: "开始时间",
-    endTime: "结束时间",
-    capacity: "容量",
-    price: "价格（元）",
-    create: "创建",
-    member: "会员端",
-    admin: "运营端",
-    verify: "验证",
-    scanHint: "粘贴会员出示的动态码，模拟门店设备在线验证。",
-    allow: "允许进店",
-    deny: "拒绝进店",
-    noOrders: "暂无订单",
-    refund: "全额退款",
-    currentPass: "当前进店码",
-    productName: "商品名称",
+    noFiles: "暂无文件",
+    delete: "删除",
+    mockHint: "当前使用 Mock Auth，验证码为 123456。",
     loading: "加载中…",
+    profileSubtitle: "你的账号身份在所有已登录终端共享。",
+    settingsSubtitle: "偏好设置仅保存在当前设备。",
+    languageSubtitle: "选择界面显示语言。",
+    themeSubtitle: "跟随系统将自动适配操作系统外观。",
+    filesSubtitle: "文件元数据与二进制存储通过统一 Provider 边界访问。",
+    filesUnavailable: "当前未连接后端存储服务，配置 API 地址后即可上传文件。",
+    channelsTitle: "外部通知通道",
+    channelConfigured: "已配置",
+    channelUnsupported: "未配置（不支持）",
   },
   "en-US": {
-    appName: "Pace Fitness",
+    appName: "App Foundation",
     welcome: "Welcome back",
     signIn: "Sign in",
     signOut: "Sign out",
@@ -132,65 +96,46 @@ const messages = {
     system: "System",
     notifications: "Notifications",
     noNotifications: "No notifications yet",
+    markAllRead: "Mark all read",
     files: "Files",
     upload: "Upload file",
-    mockHint: "Use verification code 123456 in the development environment.",
-    discover: "Discover",
-    bookings: "My bookings",
-    membership: "Membership",
-    entryPass: "Entry pass",
-    operations: "Operations",
-    orders: "Orders",
-    accessScanner: "Scan pass",
-    accessRecords: "Access history",
-    selectStore: "Select store",
-    book: "Book",
-    booked: "Booked",
-    cancel: "Cancel",
-    cancelled: "Cancelled",
-    completed: "Completed",
-    noSessions: "No bookable sessions",
-    noBookings: "No bookings yet",
-    buyMembership: "Buy membership",
-    pay: "Pay",
-    active: "Active",
-    expired: "Expired",
-    refunded: "Refunded",
-    pending: "Pending",
-    paid: "Paid",
-    validUntil: "Valid until",
-    createStore: "New store",
-    createCourse: "New course",
-    createSession: "New session",
-    createProduct: "New membership product",
-    storeName: "Store name",
-    address: "Street address",
-    courseName: "Course name",
-    description: "Description",
-    coachName: "Coach name",
-    coachBio: "Coach bio",
-    startTime: "Starts at",
-    endTime: "Ends at",
-    capacity: "Capacity",
-    price: "Price (CNY)",
-    create: "Create",
-    member: "Member",
-    admin: "Operations",
-    verify: "Verify",
-    scanHint:
-      "Paste the member's rotating pass to simulate an online store device.",
-    allow: "Entry allowed",
-    deny: "Entry denied",
-    noOrders: "No orders yet",
-    refund: "Full refund",
-    currentPass: "Current entry pass",
-    productName: "Product name",
+    noFiles: "No files yet",
+    delete: "Delete",
+    mockHint: "Mock Auth is active. Use verification code 123456.",
     loading: "Loading…",
+    profileSubtitle: "Your identity is shared across every signed-in surface.",
+    settingsSubtitle: "Preferences are local to this device.",
+    languageSubtitle: "Choose the interface language.",
+    themeSubtitle: "System follows your operating system.",
+    filesSubtitle:
+      "Metadata and binary storage stay behind one provider boundary.",
+    filesUnavailable:
+      "File storage is unavailable without a configured API endpoint.",
+    channelsTitle: "External notification channels",
+    channelConfigured: "Configured",
+    channelUnsupported: "Not configured (unsupported)",
   },
-} as const;
+} as const satisfies MessageCatalog;
 
-export type MessageKey = keyof (typeof messages)["en-US"];
+export type BaseMessageKey = keyof (typeof baseMessages)["en-US"];
+export type MessageKey = BaseMessageKey;
 
-export function translate(locale: Locale, key: MessageKey): string {
-  return messages[locale][key];
+export function extendMessages<
+  const Base extends MessageCatalog,
+  const Extra extends MessageCatalog,
+>(base: Base, extra: Extra) {
+  return {
+    "zh-CN": { ...base["zh-CN"], ...extra["zh-CN"] },
+    "en-US": { ...base["en-US"], ...extra["en-US"] },
+  } as {
+    "zh-CN": Omit<Base["zh-CN"], keyof Extra["zh-CN"]> & Extra["zh-CN"];
+    "en-US": Omit<Base["en-US"], keyof Extra["en-US"]> & Extra["en-US"];
+  };
 }
+
+export function createTranslator<T extends MessageCatalog>(catalog: T) {
+  return (locale: Locale, key: keyof T["en-US"] & string): string =>
+    catalog[locale][key] ?? catalog["en-US"][key] ?? key;
+}
+
+export const translate = createTranslator(baseMessages);

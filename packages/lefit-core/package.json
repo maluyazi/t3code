@@ -1,0 +1,19 @@
+{
+  "name": "@app/lefit-core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@app/api": "workspace:*",
+    "@app/core": "workspace:*",
+    "@app/ui-core": "workspace:*",
+    "@bufbuild/protobuf": "^2.10.1",
+    "@connectrpc/connect": "^2.1.1"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

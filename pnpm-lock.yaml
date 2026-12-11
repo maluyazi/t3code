@@ -252,6 +252,9 @@ importers:
       '@app/core':
         specifier: workspace:*
         version: link:../../packages/app-core
+      '@app/lefit-core':
+        specifier: workspace:*
+        version: link:../../packages/lefit-core
       '@app/platform':
         specifier: workspace:*
         version: link:../../packages/platform
@@ -298,6 +301,9 @@ importers:
       '@app/core':
         specifier: workspace:*
         version: link:../../packages/app-core
+      '@app/lefit-core':
+        specifier: workspace:*
+        version: link:../../packages/lefit-core
       '@app/platform':
         specifier: workspace:*
         version: link:../../packages/platform
@@ -333,11 +339,7 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/debug@4.1.13)(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@8.1.1)(terser@5.51.4)
 
-  infra/go-mongo:
-    devDependencies:
-      cross-env:
-        specifier: ^10.1.0
-        version: 10.1.0
+  infra/go-mongo: {}
 
   packages/api:
     dependencies:
@@ -363,6 +365,24 @@ importers:
         specifier: ^2.1.1
         version: 2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))
 
+  packages/lefit-core:
+    dependencies:
+      '@app/api':
+        specifier: workspace:*
+        version: link:../api
+      '@app/core':
+        specifier: workspace:*
+        version: link:../app-core
+      '@app/ui-core':
+        specifier: workspace:*
+        version: link:../ui-core
+      '@bufbuild/protobuf':
+        specifier: ^2.10.1
+        version: 2.17.0
+      '@connectrpc/connect':
+        specifier: ^2.1.1
+        version: 2.3.2(@bufbuild/protobuf@2.17.0)
+
   packages/platform:
     devDependencies:
       typescript:
@@ -370,6 +390,12 @@ importers:
         version: 5.9.3
 
   packages/ui-core: {}
+
+  services/lefit:
+    devDependencies:
+      cross-env:
+        specifier: ^10.1.0
+        version: 10.1.0
 
 packages:
 

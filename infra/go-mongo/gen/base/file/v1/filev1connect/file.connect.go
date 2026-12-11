@@ -45,7 +45,7 @@ const (
 
 // FileServiceClient is a client for the base.file.v1.FileService service.
 type FileServiceClient interface {
-	UploadFile(context.Context, *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.File], error)
+	UploadFile(context.Context, *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.UploadFileResponse], error)
 	GetFile(context.Context, *connect.Request[v1.GetFileRequest]) (*connect.Response[v1.GetFileResponse], error)
 	ListFiles(context.Context, *connect.Request[v1.ListFilesRequest]) (*connect.Response[v1.ListFilesResponse], error)
 	DeleteFile(context.Context, *connect.Request[v1.DeleteFileRequest]) (*connect.Response[v1.DeleteFileResponse], error)
@@ -62,7 +62,7 @@ func NewFileServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 	baseURL = strings.TrimRight(baseURL, "/")
 	fileServiceMethods := v1.File_base_file_v1_file_proto.Services().ByName("FileService").Methods()
 	return &fileServiceClient{
-		uploadFile: connect.NewClient[v1.UploadFileRequest, v1.File](
+		uploadFile: connect.NewClient[v1.UploadFileRequest, v1.UploadFileResponse](
 			httpClient,
 			baseURL+FileServiceUploadFileProcedure,
 			connect.WithSchema(fileServiceMethods.ByName("UploadFile")),
@@ -91,14 +91,14 @@ func NewFileServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 
 // fileServiceClient implements FileServiceClient.
 type fileServiceClient struct {
-	uploadFile *connect.Client[v1.UploadFileRequest, v1.File]
+	uploadFile *connect.Client[v1.UploadFileRequest, v1.UploadFileResponse]
 	getFile    *connect.Client[v1.GetFileRequest, v1.GetFileResponse]
 	listFiles  *connect.Client[v1.ListFilesRequest, v1.ListFilesResponse]
 	deleteFile *connect.Client[v1.DeleteFileRequest, v1.DeleteFileResponse]
 }
 
 // UploadFile calls base.file.v1.FileService.UploadFile.
-func (c *fileServiceClient) UploadFile(ctx context.Context, req *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.File], error) {
+func (c *fileServiceClient) UploadFile(ctx context.Context, req *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.UploadFileResponse], error) {
 	return c.uploadFile.CallUnary(ctx, req)
 }
 
@@ -119,7 +119,7 @@ func (c *fileServiceClient) DeleteFile(ctx context.Context, req *connect.Request
 
 // FileServiceHandler is an implementation of the base.file.v1.FileService service.
 type FileServiceHandler interface {
-	UploadFile(context.Context, *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.File], error)
+	UploadFile(context.Context, *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.UploadFileResponse], error)
 	GetFile(context.Context, *connect.Request[v1.GetFileRequest]) (*connect.Response[v1.GetFileResponse], error)
 	ListFiles(context.Context, *connect.Request[v1.ListFilesRequest]) (*connect.Response[v1.ListFilesResponse], error)
 	DeleteFile(context.Context, *connect.Request[v1.DeleteFileRequest]) (*connect.Response[v1.DeleteFileResponse], error)
@@ -175,7 +175,7 @@ func NewFileServiceHandler(svc FileServiceHandler, opts ...connect.HandlerOption
 // UnimplementedFileServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedFileServiceHandler struct{}
 
-func (UnimplementedFileServiceHandler) UploadFile(context.Context, *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.File], error) {
+func (UnimplementedFileServiceHandler) UploadFile(context.Context, *connect.Request[v1.UploadFileRequest]) (*connect.Response[v1.UploadFileResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("base.file.v1.FileService.UploadFile is not implemented"))
 }
 

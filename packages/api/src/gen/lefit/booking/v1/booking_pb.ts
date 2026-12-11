@@ -24,7 +24,7 @@ import type { Message } from "@bufbuild/protobuf";
 export const file_lefit_booking_v1_booking: GenFile =
   /*@__PURE__*/
   fileDesc(
-    "Ch5sZWZpdC9ib29raW5nL3YxL2Jvb2tpbmcucHJvdG8SEGxlZml0LmJvb2tpbmcudjEiYgoFU3RvcmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhZGRyZXNzGAMgASgJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjMKEkNyZWF0ZVN0b3JlUmVxdWVzdBIMCgRuYW1lGAEgASgJEg8KB2FkZHJlc3MYAiABKAkiPwoSVXBkYXRlU3RvcmVSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHYWRkcmVzcxgDIAEoCSI6ChFMaXN0U3RvcmVzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCSJWChJMaXN0U3RvcmVzUmVzcG9uc2USJwoGc3RvcmVzGAEgAygLMhcubGVmaXQuYm9va2luZy52MS5TdG9yZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiXgoGQ291cnNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEgoKY29hY2hfbmFtZRgEIAEoCRIRCgljb2FjaF9iaW8YBSABKAkiXwoTQ3JlYXRlQ291cnNlUmVxdWVzdBIMCgRuYW1lGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhIKCmNvYWNoX25hbWUYAyABKAkSEQoJY29hY2hfYmlvGAQgASgJImsKE1VwZGF0ZUNvdXJzZVJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRISCgpjb2FjaF9uYW1lGAQgASgJEhEKCWNvYWNoX2JpbxgFIAEoCSI7ChJMaXN0Q291cnNlc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiWQoTTGlzdENvdXJzZXNSZXNwb25zZRIpCgdjb3Vyc2VzGAEgAygLMhgubGVmaXQuYm9va2luZy52MS5Db3Vyc2USFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIrICCgxDbGFzc1Nlc3Npb24SCgoCaWQYASABKAkSEQoJY291cnNlX2lkGAIgASgJEhAKCHN0b3JlX2lkGAMgASgJEhMKC2NvdXJzZV9uYW1lGAQgASgJEhIKCnN0b3JlX25hbWUYBSABKAkSEgoKY29hY2hfbmFtZRgGIAEoCRItCglzdGFydHNfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEisKB2VuZHNfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGNhcGFjaXR5GAkgASgFEhQKDGJvb2tlZF9jb3VudBgKIAEoBRIwCgxjYW5jZWxsZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqkBChRDcmVhdGVTZXNzaW9uUmVxdWVzdBIRCgljb3Vyc2VfaWQYASABKAkSEAoIc3RvcmVfaWQYAiABKAkSLQoJc3RhcnRzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdlbmRzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghjYXBhY2l0eRgFIAEoBSJ4ChNMaXN0U2Vzc2lvbnNSZXF1ZXN0EhAKCHN0b3JlX2lkGAEgASgJEigKBGZyb20YAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJImEKFExpc3RTZXNzaW9uc1Jlc3BvbnNlEjAKCHNlc3Npb25zGAEgAygLMh4ubGVmaXQuYm9va2luZy52MS5DbGFzc1Nlc3Npb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiIKFENhbmNlbFNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJIpgDCgdCb29raW5nEgoKAmlkGAEgASgJEhIKCnNlc3Npb25faWQYAiABKAkSEgoKYWNjb3VudF9pZBgDIAEoCRIQCghzdG9yZV9pZBgEIAEoCRITCgtjb3Vyc2VfbmFtZRgFIAEoCRISCgpzdG9yZV9uYW1lGAYgASgJEhIKCmNvYWNoX25hbWUYByABKAkSLQoJc3RhcnRzX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdlbmRzX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgZzdGF0dXMYCiABKA4yHy5sZWZpdC5ib29raW5nLnYxLkJvb2tpbmdTdGF0dXMSGwoTY2FuY2VsbGF0aW9uX3JlYXNvbhgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxjYW5jZWxsZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkMKFENyZWF0ZUJvb2tpbmdSZXF1ZXN0EhIKCnNlc3Npb25faWQYASABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJIioKFENhbmNlbEJvb2tpbmdSZXF1ZXN0EhIKCmJvb2tpbmdfaWQYASABKAkiPgoVTGlzdE15Qm9va2luZ3NSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJIl4KFkxpc3RNeUJvb2tpbmdzUmVzcG9uc2USKwoIYm9va2luZ3MYASADKAsyGS5sZWZpdC5ib29raW5nLnYxLkJvb2tpbmcSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjAKGkxpc3RTZXNzaW9uQm9va2luZ3NSZXF1ZXN0EhIKCnNlc3Npb25faWQYASABKAkiSgobTGlzdFNlc3Npb25Cb29raW5nc1Jlc3BvbnNlEisKCGJvb2tpbmdzGAEgAygLMhkubGVmaXQuYm9va2luZy52MS5Cb29raW5nKoYBCg1Cb29raW5nU3RhdHVzEh4KGkJPT0tJTkdfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGQoVQk9PS0lOR19TVEFUVVNfQk9PS0VEEAESHAoYQk9PS0lOR19TVEFUVVNfQ0FOQ0VMTEVEEAISHAoYQk9PS0lOR19TVEFUVVNfQ09NUExFVEVEEAMylQkKDkJvb2tpbmdTZXJ2aWNlElcKCkxpc3RTdG9yZXMSIy5sZWZpdC5ib29raW5nLnYxLkxpc3RTdG9yZXNSZXF1ZXN0GiQubGVmaXQuYm9va2luZy52MS5MaXN0U3RvcmVzUmVzcG9uc2USTAoLQ3JlYXRlU3RvcmUSJC5sZWZpdC5ib29raW5nLnYxLkNyZWF0ZVN0b3JlUmVxdWVzdBoXLmxlZml0LmJvb2tpbmcudjEuU3RvcmUSTAoLVXBkYXRlU3RvcmUSJC5sZWZpdC5ib29raW5nLnYxLlVwZGF0ZVN0b3JlUmVxdWVzdBoXLmxlZml0LmJvb2tpbmcudjEuU3RvcmUSWgoLTGlzdENvdXJzZXMSJC5sZWZpdC5ib29raW5nLnYxLkxpc3RDb3Vyc2VzUmVxdWVzdBolLmxlZml0LmJvb2tpbmcudjEuTGlzdENvdXJzZXNSZXNwb25zZRJPCgxDcmVhdGVDb3Vyc2USJS5sZWZpdC5ib29raW5nLnYxLkNyZWF0ZUNvdXJzZVJlcXVlc3QaGC5sZWZpdC5ib29raW5nLnYxLkNvdXJzZRJPCgxVcGRhdGVDb3Vyc2USJS5sZWZpdC5ib29raW5nLnYxLlVwZGF0ZUNvdXJzZVJlcXVlc3QaGC5sZWZpdC5ib29raW5nLnYxLkNvdXJzZRJdCgxMaXN0U2Vzc2lvbnMSJS5sZWZpdC5ib29raW5nLnYxLkxpc3RTZXNzaW9uc1JlcXVlc3QaJi5sZWZpdC5ib29raW5nLnYxLkxpc3RTZXNzaW9uc1Jlc3BvbnNlElcKDUNyZWF0ZVNlc3Npb24SJi5sZWZpdC5ib29raW5nLnYxLkNyZWF0ZVNlc3Npb25SZXF1ZXN0Gh4ubGVmaXQuYm9va2luZy52MS5DbGFzc1Nlc3Npb24SVwoNQ2FuY2VsU2Vzc2lvbhImLmxlZml0LmJvb2tpbmcudjEuQ2FuY2VsU2Vzc2lvblJlcXVlc3QaHi5sZWZpdC5ib29raW5nLnYxLkNsYXNzU2Vzc2lvbhJSCg1DcmVhdGVCb29raW5nEiYubGVmaXQuYm9va2luZy52MS5DcmVhdGVCb29raW5nUmVxdWVzdBoZLmxlZml0LmJvb2tpbmcudjEuQm9va2luZxJSCg1DYW5jZWxCb29raW5nEiYubGVmaXQuYm9va2luZy52MS5DYW5jZWxCb29raW5nUmVxdWVzdBoZLmxlZml0LmJvb2tpbmcudjEuQm9va2luZxJjCg5MaXN0TXlCb29raW5ncxInLmxlZml0LmJvb2tpbmcudjEuTGlzdE15Qm9va2luZ3NSZXF1ZXN0GigubGVmaXQuYm9va2luZy52MS5MaXN0TXlCb29raW5nc1Jlc3BvbnNlEnIKE0xpc3RTZXNzaW9uQm9va2luZ3MSLC5sZWZpdC5ib29raW5nLnYxLkxpc3RTZXNzaW9uQm9va2luZ3NSZXF1ZXN0Gi0ubGVmaXQuYm9va2luZy52MS5MaXN0U2Vzc2lvbkJvb2tpbmdzUmVzcG9uc2VCM1oxYXBwL2luZnJhL2dvLW1vbmdvL2dlbi9sZWZpdC9ib29raW5nL3YxO2Jvb2tpbmd2MWIGcHJvdG8z",
+    "Ch5sZWZpdC9ib29raW5nL3YxL2Jvb2tpbmcucHJvdG8SEGxlZml0LmJvb2tpbmcudjEiYgoFU3RvcmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhZGRyZXNzGAMgASgJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkwKEkNyZWF0ZVN0b3JlUmVxdWVzdBIMCgRuYW1lGAEgASgJEg8KB2FkZHJlc3MYAiABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAMgASgJIj0KE0NyZWF0ZVN0b3JlUmVzcG9uc2USJgoFc3RvcmUYASABKAsyFy5sZWZpdC5ib29raW5nLnYxLlN0b3JlIj8KElVwZGF0ZVN0b3JlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2FkZHJlc3MYAyABKAkiPQoTVXBkYXRlU3RvcmVSZXNwb25zZRImCgVzdG9yZRgBIAEoCzIXLmxlZml0LmJvb2tpbmcudjEuU3RvcmUiOgoRTGlzdFN0b3Jlc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiVgoSTGlzdFN0b3Jlc1Jlc3BvbnNlEicKBnN0b3JlcxgBIAMoCzIXLmxlZml0LmJvb2tpbmcudjEuU3RvcmUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIl4KBkNvdXJzZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhIKCmNvYWNoX25hbWUYBCABKAkSEQoJY29hY2hfYmlvGAUgASgJIngKE0NyZWF0ZUNvdXJzZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRISCgpjb2FjaF9uYW1lGAMgASgJEhEKCWNvYWNoX2JpbxgEIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBSABKAkiQAoUQ3JlYXRlQ291cnNlUmVzcG9uc2USKAoGY291cnNlGAEgASgLMhgubGVmaXQuYm9va2luZy52MS5Db3Vyc2UiawoTVXBkYXRlQ291cnNlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhIKCmNvYWNoX25hbWUYBCABKAkSEQoJY29hY2hfYmlvGAUgASgJIkAKFFVwZGF0ZUNvdXJzZVJlc3BvbnNlEigKBmNvdXJzZRgBIAEoCzIYLmxlZml0LmJvb2tpbmcudjEuQ291cnNlIjsKEkxpc3RDb3Vyc2VzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCSJZChNMaXN0Q291cnNlc1Jlc3BvbnNlEikKB2NvdXJzZXMYASADKAsyGC5sZWZpdC5ib29raW5nLnYxLkNvdXJzZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkisgIKDENsYXNzU2Vzc2lvbhIKCgJpZBgBIAEoCRIRCgljb3Vyc2VfaWQYAiABKAkSEAoIc3RvcmVfaWQYAyABKAkSEwoLY291cnNlX25hbWUYBCABKAkSEgoKc3RvcmVfbmFtZRgFIAEoCRISCgpjb2FjaF9uYW1lGAYgASgJEi0KCXN0YXJ0c19hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoHZW5kc19hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIY2FwYWNpdHkYCSABKAUSFAoMYm9va2VkX2NvdW50GAogASgFEjAKDGNhbmNlbGxlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiwgEKFENyZWF0ZVNlc3Npb25SZXF1ZXN0EhEKCWNvdXJzZV9pZBgBIAEoCRIQCghzdG9yZV9pZBgCIAEoCRItCglzdGFydHNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEisKB2VuZHNfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGNhcGFjaXR5GAUgASgFEhcKD2lkZW1wb3RlbmN5X2tleRgGIAEoCSJIChVDcmVhdGVTZXNzaW9uUmVzcG9uc2USLwoHc2Vzc2lvbhgBIAEoCzIeLmxlZml0LmJvb2tpbmcudjEuQ2xhc3NTZXNzaW9uIiIKFENhbmNlbFNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJIkgKFUNhbmNlbFNlc3Npb25SZXNwb25zZRIvCgdzZXNzaW9uGAEgASgLMh4ubGVmaXQuYm9va2luZy52MS5DbGFzc1Nlc3Npb24ieAoTTGlzdFNlc3Npb25zUmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCRIoCgRmcm9tGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJhChRMaXN0U2Vzc2lvbnNSZXNwb25zZRIwCghzZXNzaW9ucxgBIAMoCzIeLmxlZml0LmJvb2tpbmcudjEuQ2xhc3NTZXNzaW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSK+AwoHQm9va2luZxIKCgJpZBgBIAEoCRISCgpzZXNzaW9uX2lkGAIgASgJEhIKCmFjY291bnRfaWQYAyABKAkSEAoIc3RvcmVfaWQYBCABKAkSEwoLY291cnNlX25hbWUYBSABKAkSEgoKc3RvcmVfbmFtZRgGIAEoCRISCgpjb2FjaF9uYW1lGAcgASgJEi0KCXN0YXJ0c19hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoHZW5kc19hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoGc3RhdHVzGAogASgOMh8ubGVmaXQuYm9va2luZy52MS5Cb29raW5nU3RhdHVzEkEKE2NhbmNlbGxhdGlvbl9yZWFzb24YCyABKA4yJC5sZWZpdC5ib29raW5nLnYxLkNhbmNlbGxhdGlvblJlYXNvbhIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxjYW5jZWxsZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkMKFENyZWF0ZUJvb2tpbmdSZXF1ZXN0EhIKCnNlc3Npb25faWQYASABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJIkMKFUNyZWF0ZUJvb2tpbmdSZXNwb25zZRIqCgdib29raW5nGAEgASgLMhkubGVmaXQuYm9va2luZy52MS5Cb29raW5nIioKFENhbmNlbEJvb2tpbmdSZXF1ZXN0EhIKCmJvb2tpbmdfaWQYASABKAkiQwoVQ2FuY2VsQm9va2luZ1Jlc3BvbnNlEioKB2Jvb2tpbmcYASABKAsyGS5sZWZpdC5ib29raW5nLnYxLkJvb2tpbmciPgoVTGlzdE15Qm9va2luZ3NSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJIl4KFkxpc3RNeUJvb2tpbmdzUmVzcG9uc2USKwoIYm9va2luZ3MYASADKAsyGS5sZWZpdC5ib29raW5nLnYxLkJvb2tpbmcSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjAKGkxpc3RTZXNzaW9uQm9va2luZ3NSZXF1ZXN0EhIKCnNlc3Npb25faWQYASABKAkiSgobTGlzdFNlc3Npb25Cb29raW5nc1Jlc3BvbnNlEisKCGJvb2tpbmdzGAEgAygLMhkubGVmaXQuYm9va2luZy52MS5Cb29raW5nKoYBCg1Cb29raW5nU3RhdHVzEh4KGkJPT0tJTkdfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGQoVQk9PS0lOR19TVEFUVVNfQk9PS0VEEAESHAoYQk9PS0lOR19TVEFUVVNfQ0FOQ0VMTEVEEAISHAoYQk9PS0lOR19TVEFUVVNfQ09NUExFVEVEEAMqtwEKEkNhbmNlbGxhdGlvblJlYXNvbhIjCh9DQU5DRUxMQVRJT05fUkVBU09OX1VOU1BFQ0lGSUVEEAASKAokQ0FOQ0VMTEFUSU9OX1JFQVNPTl9NRU1CRVJfQ0FOQ0VMTEVEEAESJwojQ0FOQ0VMTEFUSU9OX1JFQVNPTl9DTEFTU19DQU5DRUxMRUQQAhIpCiVDQU5DRUxMQVRJT05fUkVBU09OX01FTUJFUlNISVBfUkVGVU5EEAMy+wkKDkJvb2tpbmdTZXJ2aWNlElcKCkxpc3RTdG9yZXMSIy5sZWZpdC5ib29raW5nLnYxLkxpc3RTdG9yZXNSZXF1ZXN0GiQubGVmaXQuYm9va2luZy52MS5MaXN0U3RvcmVzUmVzcG9uc2USWgoLQ3JlYXRlU3RvcmUSJC5sZWZpdC5ib29raW5nLnYxLkNyZWF0ZVN0b3JlUmVxdWVzdBolLmxlZml0LmJvb2tpbmcudjEuQ3JlYXRlU3RvcmVSZXNwb25zZRJaCgtVcGRhdGVTdG9yZRIkLmxlZml0LmJvb2tpbmcudjEuVXBkYXRlU3RvcmVSZXF1ZXN0GiUubGVmaXQuYm9va2luZy52MS5VcGRhdGVTdG9yZVJlc3BvbnNlEloKC0xpc3RDb3Vyc2VzEiQubGVmaXQuYm9va2luZy52MS5MaXN0Q291cnNlc1JlcXVlc3QaJS5sZWZpdC5ib29raW5nLnYxLkxpc3RDb3Vyc2VzUmVzcG9uc2USXQoMQ3JlYXRlQ291cnNlEiUubGVmaXQuYm9va2luZy52MS5DcmVhdGVDb3Vyc2VSZXF1ZXN0GiYubGVmaXQuYm9va2luZy52MS5DcmVhdGVDb3Vyc2VSZXNwb25zZRJdCgxVcGRhdGVDb3Vyc2USJS5sZWZpdC5ib29raW5nLnYxLlVwZGF0ZUNvdXJzZVJlcXVlc3QaJi5sZWZpdC5ib29raW5nLnYxLlVwZGF0ZUNvdXJzZVJlc3BvbnNlEl0KDExpc3RTZXNzaW9ucxIlLmxlZml0LmJvb2tpbmcudjEuTGlzdFNlc3Npb25zUmVxdWVzdBomLmxlZml0LmJvb2tpbmcudjEuTGlzdFNlc3Npb25zUmVzcG9uc2USYAoNQ3JlYXRlU2Vzc2lvbhImLmxlZml0LmJvb2tpbmcudjEuQ3JlYXRlU2Vzc2lvblJlcXVlc3QaJy5sZWZpdC5ib29raW5nLnYxLkNyZWF0ZVNlc3Npb25SZXNwb25zZRJgCg1DYW5jZWxTZXNzaW9uEiYubGVmaXQuYm9va2luZy52MS5DYW5jZWxTZXNzaW9uUmVxdWVzdBonLmxlZml0LmJvb2tpbmcudjEuQ2FuY2VsU2Vzc2lvblJlc3BvbnNlEmAKDUNyZWF0ZUJvb2tpbmcSJi5sZWZpdC5ib29raW5nLnYxLkNyZWF0ZUJvb2tpbmdSZXF1ZXN0GicubGVmaXQuYm9va2luZy52MS5DcmVhdGVCb29raW5nUmVzcG9uc2USYAoNQ2FuY2VsQm9va2luZxImLmxlZml0LmJvb2tpbmcudjEuQ2FuY2VsQm9va2luZ1JlcXVlc3QaJy5sZWZpdC5ib29raW5nLnYxLkNhbmNlbEJvb2tpbmdSZXNwb25zZRJjCg5MaXN0TXlCb29raW5ncxInLmxlZml0LmJvb2tpbmcudjEuTGlzdE15Qm9va2luZ3NSZXF1ZXN0GigubGVmaXQuYm9va2luZy52MS5MaXN0TXlCb29raW5nc1Jlc3BvbnNlEnIKE0xpc3RTZXNzaW9uQm9va2luZ3MSLC5sZWZpdC5ib29raW5nLnYxLkxpc3RTZXNzaW9uQm9va2luZ3NSZXF1ZXN0Gi0ubGVmaXQuYm9va2luZy52MS5MaXN0U2Vzc2lvbkJvb2tpbmdzUmVzcG9uc2VCM1oxYXBwL3NlcnZpY2VzL2xlZml0L2dlbi9sZWZpdC9ib29raW5nL3YxO2Jvb2tpbmd2MWIGcHJvdG8z",
     [file_google_protobuf_timestamp],
   );
 
@@ -75,6 +75,11 @@ export type CreateStoreRequest =
      * @generated from field: string address = 2;
      */
     address: string;
+
+    /**
+     * @generated from field: string idempotency_key = 3;
+     */
+    idempotencyKey: string;
   };
 
 /**
@@ -84,6 +89,25 @@ export type CreateStoreRequest =
 export const CreateStoreRequestSchema: GenMessage<CreateStoreRequest> =
   /*@__PURE__*/
   messageDesc(file_lefit_booking_v1_booking, 1);
+
+/**
+ * @generated from message lefit.booking.v1.CreateStoreResponse
+ */
+export type CreateStoreResponse =
+  Message<"lefit.booking.v1.CreateStoreResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.Store store = 1;
+     */
+    store?: Store;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.CreateStoreResponse.
+ * Use `create(CreateStoreResponseSchema)` to create a new message.
+ */
+export const CreateStoreResponseSchema: GenMessage<CreateStoreResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 2);
 
 /**
  * @generated from message lefit.booking.v1.UpdateStoreRequest
@@ -112,7 +136,26 @@ export type UpdateStoreRequest =
  */
 export const UpdateStoreRequestSchema: GenMessage<UpdateStoreRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 2);
+  messageDesc(file_lefit_booking_v1_booking, 3);
+
+/**
+ * @generated from message lefit.booking.v1.UpdateStoreResponse
+ */
+export type UpdateStoreResponse =
+  Message<"lefit.booking.v1.UpdateStoreResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.Store store = 1;
+     */
+    store?: Store;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.UpdateStoreResponse.
+ * Use `create(UpdateStoreResponseSchema)` to create a new message.
+ */
+export const UpdateStoreResponseSchema: GenMessage<UpdateStoreResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 4);
 
 /**
  * @generated from message lefit.booking.v1.ListStoresRequest
@@ -136,7 +179,7 @@ export type ListStoresRequest =
  */
 export const ListStoresRequestSchema: GenMessage<ListStoresRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 3);
+  messageDesc(file_lefit_booking_v1_booking, 5);
 
 /**
  * @generated from message lefit.booking.v1.ListStoresResponse
@@ -160,7 +203,7 @@ export type ListStoresResponse =
  */
 export const ListStoresResponseSchema: GenMessage<ListStoresResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 4);
+  messageDesc(file_lefit_booking_v1_booking, 6);
 
 /**
  * @generated from message lefit.booking.v1.Course
@@ -198,7 +241,7 @@ export type Course = Message<"lefit.booking.v1.Course"> & {
  */
 export const CourseSchema: GenMessage<Course> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 5);
+  messageDesc(file_lefit_booking_v1_booking, 7);
 
 /**
  * @generated from message lefit.booking.v1.CreateCourseRequest
@@ -224,6 +267,11 @@ export type CreateCourseRequest =
      * @generated from field: string coach_bio = 4;
      */
     coachBio: string;
+
+    /**
+     * @generated from field: string idempotency_key = 5;
+     */
+    idempotencyKey: string;
   };
 
 /**
@@ -232,7 +280,26 @@ export type CreateCourseRequest =
  */
 export const CreateCourseRequestSchema: GenMessage<CreateCourseRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 6);
+  messageDesc(file_lefit_booking_v1_booking, 8);
+
+/**
+ * @generated from message lefit.booking.v1.CreateCourseResponse
+ */
+export type CreateCourseResponse =
+  Message<"lefit.booking.v1.CreateCourseResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.Course course = 1;
+     */
+    course?: Course;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.CreateCourseResponse.
+ * Use `create(CreateCourseResponseSchema)` to create a new message.
+ */
+export const CreateCourseResponseSchema: GenMessage<CreateCourseResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 9);
 
 /**
  * @generated from message lefit.booking.v1.UpdateCourseRequest
@@ -271,7 +338,26 @@ export type UpdateCourseRequest =
  */
 export const UpdateCourseRequestSchema: GenMessage<UpdateCourseRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 7);
+  messageDesc(file_lefit_booking_v1_booking, 10);
+
+/**
+ * @generated from message lefit.booking.v1.UpdateCourseResponse
+ */
+export type UpdateCourseResponse =
+  Message<"lefit.booking.v1.UpdateCourseResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.Course course = 1;
+     */
+    course?: Course;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.UpdateCourseResponse.
+ * Use `create(UpdateCourseResponseSchema)` to create a new message.
+ */
+export const UpdateCourseResponseSchema: GenMessage<UpdateCourseResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 11);
 
 /**
  * @generated from message lefit.booking.v1.ListCoursesRequest
@@ -295,7 +381,7 @@ export type ListCoursesRequest =
  */
 export const ListCoursesRequestSchema: GenMessage<ListCoursesRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 8);
+  messageDesc(file_lefit_booking_v1_booking, 12);
 
 /**
  * @generated from message lefit.booking.v1.ListCoursesResponse
@@ -319,7 +405,7 @@ export type ListCoursesResponse =
  */
 export const ListCoursesResponseSchema: GenMessage<ListCoursesResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 9);
+  messageDesc(file_lefit_booking_v1_booking, 13);
 
 /**
  * @generated from message lefit.booking.v1.ClassSession
@@ -387,7 +473,7 @@ export type ClassSession = Message<"lefit.booking.v1.ClassSession"> & {
  */
 export const ClassSessionSchema: GenMessage<ClassSession> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 10);
+  messageDesc(file_lefit_booking_v1_booking, 14);
 
 /**
  * @generated from message lefit.booking.v1.CreateSessionRequest
@@ -418,6 +504,11 @@ export type CreateSessionRequest =
      * @generated from field: int32 capacity = 5;
      */
     capacity: number;
+
+    /**
+     * @generated from field: string idempotency_key = 6;
+     */
+    idempotencyKey: string;
   };
 
 /**
@@ -426,7 +517,64 @@ export type CreateSessionRequest =
  */
 export const CreateSessionRequestSchema: GenMessage<CreateSessionRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 11);
+  messageDesc(file_lefit_booking_v1_booking, 15);
+
+/**
+ * @generated from message lefit.booking.v1.CreateSessionResponse
+ */
+export type CreateSessionResponse =
+  Message<"lefit.booking.v1.CreateSessionResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.ClassSession session = 1;
+     */
+    session?: ClassSession;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.CreateSessionResponse.
+ * Use `create(CreateSessionResponseSchema)` to create a new message.
+ */
+export const CreateSessionResponseSchema: GenMessage<CreateSessionResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 16);
+
+/**
+ * @generated from message lefit.booking.v1.CancelSessionRequest
+ */
+export type CancelSessionRequest =
+  Message<"lefit.booking.v1.CancelSessionRequest"> & {
+    /**
+     * @generated from field: string id = 1;
+     */
+    id: string;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.CancelSessionRequest.
+ * Use `create(CancelSessionRequestSchema)` to create a new message.
+ */
+export const CancelSessionRequestSchema: GenMessage<CancelSessionRequest> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 17);
+
+/**
+ * @generated from message lefit.booking.v1.CancelSessionResponse
+ */
+export type CancelSessionResponse =
+  Message<"lefit.booking.v1.CancelSessionResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.ClassSession session = 1;
+     */
+    session?: ClassSession;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.CancelSessionResponse.
+ * Use `create(CancelSessionResponseSchema)` to create a new message.
+ */
+export const CancelSessionResponseSchema: GenMessage<CancelSessionResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 18);
 
 /**
  * @generated from message lefit.booking.v1.ListSessionsRequest
@@ -460,7 +608,7 @@ export type ListSessionsRequest =
  */
 export const ListSessionsRequestSchema: GenMessage<ListSessionsRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 12);
+  messageDesc(file_lefit_booking_v1_booking, 19);
 
 /**
  * @generated from message lefit.booking.v1.ListSessionsResponse
@@ -484,26 +632,7 @@ export type ListSessionsResponse =
  */
 export const ListSessionsResponseSchema: GenMessage<ListSessionsResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 13);
-
-/**
- * @generated from message lefit.booking.v1.CancelSessionRequest
- */
-export type CancelSessionRequest =
-  Message<"lefit.booking.v1.CancelSessionRequest"> & {
-    /**
-     * @generated from field: string id = 1;
-     */
-    id: string;
-  };
-
-/**
- * Describes the message lefit.booking.v1.CancelSessionRequest.
- * Use `create(CancelSessionRequestSchema)` to create a new message.
- */
-export const CancelSessionRequestSchema: GenMessage<CancelSessionRequest> =
-  /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 14);
+  messageDesc(file_lefit_booking_v1_booking, 20);
 
 /**
  * @generated from message lefit.booking.v1.Booking
@@ -560,9 +689,9 @@ export type Booking = Message<"lefit.booking.v1.Booking"> & {
   status: BookingStatus;
 
   /**
-   * @generated from field: string cancellation_reason = 11;
+   * @generated from field: lefit.booking.v1.CancellationReason cancellation_reason = 11;
    */
-  cancellationReason: string;
+  cancellationReason: CancellationReason;
 
   /**
    * @generated from field: google.protobuf.Timestamp created_at = 12;
@@ -581,7 +710,7 @@ export type Booking = Message<"lefit.booking.v1.Booking"> & {
  */
 export const BookingSchema: GenMessage<Booking> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 15);
+  messageDesc(file_lefit_booking_v1_booking, 21);
 
 /**
  * @generated from message lefit.booking.v1.CreateBookingRequest
@@ -605,7 +734,26 @@ export type CreateBookingRequest =
  */
 export const CreateBookingRequestSchema: GenMessage<CreateBookingRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 16);
+  messageDesc(file_lefit_booking_v1_booking, 22);
+
+/**
+ * @generated from message lefit.booking.v1.CreateBookingResponse
+ */
+export type CreateBookingResponse =
+  Message<"lefit.booking.v1.CreateBookingResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.Booking booking = 1;
+     */
+    booking?: Booking;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.CreateBookingResponse.
+ * Use `create(CreateBookingResponseSchema)` to create a new message.
+ */
+export const CreateBookingResponseSchema: GenMessage<CreateBookingResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 23);
 
 /**
  * @generated from message lefit.booking.v1.CancelBookingRequest
@@ -624,7 +772,26 @@ export type CancelBookingRequest =
  */
 export const CancelBookingRequestSchema: GenMessage<CancelBookingRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 17);
+  messageDesc(file_lefit_booking_v1_booking, 24);
+
+/**
+ * @generated from message lefit.booking.v1.CancelBookingResponse
+ */
+export type CancelBookingResponse =
+  Message<"lefit.booking.v1.CancelBookingResponse"> & {
+    /**
+     * @generated from field: lefit.booking.v1.Booking booking = 1;
+     */
+    booking?: Booking;
+  };
+
+/**
+ * Describes the message lefit.booking.v1.CancelBookingResponse.
+ * Use `create(CancelBookingResponseSchema)` to create a new message.
+ */
+export const CancelBookingResponseSchema: GenMessage<CancelBookingResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_booking_v1_booking, 25);
 
 /**
  * @generated from message lefit.booking.v1.ListMyBookingsRequest
@@ -648,7 +815,7 @@ export type ListMyBookingsRequest =
  */
 export const ListMyBookingsRequestSchema: GenMessage<ListMyBookingsRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 18);
+  messageDesc(file_lefit_booking_v1_booking, 26);
 
 /**
  * @generated from message lefit.booking.v1.ListMyBookingsResponse
@@ -672,7 +839,7 @@ export type ListMyBookingsResponse =
  */
 export const ListMyBookingsResponseSchema: GenMessage<ListMyBookingsResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 19);
+  messageDesc(file_lefit_booking_v1_booking, 27);
 
 /**
  * @generated from message lefit.booking.v1.ListSessionBookingsRequest
@@ -691,7 +858,7 @@ export type ListSessionBookingsRequest =
  */
 export const ListSessionBookingsRequestSchema: GenMessage<ListSessionBookingsRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 20);
+  messageDesc(file_lefit_booking_v1_booking, 28);
 
 /**
  * @generated from message lefit.booking.v1.ListSessionBookingsResponse
@@ -710,7 +877,7 @@ export type ListSessionBookingsResponse =
  */
 export const ListSessionBookingsResponseSchema: GenMessage<ListSessionBookingsResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_booking_v1_booking, 21);
+  messageDesc(file_lefit_booking_v1_booking, 29);
 
 /**
  * @generated from enum lefit.booking.v1.BookingStatus
@@ -745,6 +912,38 @@ export const BookingStatusSchema: GenEnum<BookingStatus> =
   enumDesc(file_lefit_booking_v1_booking, 0);
 
 /**
+ * @generated from enum lefit.booking.v1.CancellationReason
+ */
+export enum CancellationReason {
+  /**
+   * @generated from enum value: CANCELLATION_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: CANCELLATION_REASON_MEMBER_CANCELLED = 1;
+   */
+  MEMBER_CANCELLED = 1,
+
+  /**
+   * @generated from enum value: CANCELLATION_REASON_CLASS_CANCELLED = 2;
+   */
+  CLASS_CANCELLED = 2,
+
+  /**
+   * @generated from enum value: CANCELLATION_REASON_MEMBERSHIP_REFUND = 3;
+   */
+  MEMBERSHIP_REFUND = 3,
+}
+
+/**
+ * Describes the enum lefit.booking.v1.CancellationReason.
+ */
+export const CancellationReasonSchema: GenEnum<CancellationReason> =
+  /*@__PURE__*/
+  enumDesc(file_lefit_booking_v1_booking, 1);
+
+/**
  * @generated from service lefit.booking.v1.BookingService
  */
 export const BookingService: GenService<{
@@ -762,7 +961,7 @@ export const BookingService: GenService<{
   createStore: {
     methodKind: "unary";
     input: typeof CreateStoreRequestSchema;
-    output: typeof StoreSchema;
+    output: typeof CreateStoreResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.UpdateStore
@@ -770,7 +969,7 @@ export const BookingService: GenService<{
   updateStore: {
     methodKind: "unary";
     input: typeof UpdateStoreRequestSchema;
-    output: typeof StoreSchema;
+    output: typeof UpdateStoreResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.ListCourses
@@ -786,7 +985,7 @@ export const BookingService: GenService<{
   createCourse: {
     methodKind: "unary";
     input: typeof CreateCourseRequestSchema;
-    output: typeof CourseSchema;
+    output: typeof CreateCourseResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.UpdateCourse
@@ -794,7 +993,7 @@ export const BookingService: GenService<{
   updateCourse: {
     methodKind: "unary";
     input: typeof UpdateCourseRequestSchema;
-    output: typeof CourseSchema;
+    output: typeof UpdateCourseResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.ListSessions
@@ -810,7 +1009,7 @@ export const BookingService: GenService<{
   createSession: {
     methodKind: "unary";
     input: typeof CreateSessionRequestSchema;
-    output: typeof ClassSessionSchema;
+    output: typeof CreateSessionResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.CancelSession
@@ -818,7 +1017,7 @@ export const BookingService: GenService<{
   cancelSession: {
     methodKind: "unary";
     input: typeof CancelSessionRequestSchema;
-    output: typeof ClassSessionSchema;
+    output: typeof CancelSessionResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.CreateBooking
@@ -826,7 +1025,7 @@ export const BookingService: GenService<{
   createBooking: {
     methodKind: "unary";
     input: typeof CreateBookingRequestSchema;
-    output: typeof BookingSchema;
+    output: typeof CreateBookingResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.CancelBooking
@@ -834,7 +1033,7 @@ export const BookingService: GenService<{
   cancelBooking: {
     methodKind: "unary";
     input: typeof CancelBookingRequestSchema;
-    output: typeof BookingSchema;
+    output: typeof CancelBookingResponseSchema;
   };
   /**
    * @generated from rpc lefit.booking.v1.BookingService.ListMyBookings

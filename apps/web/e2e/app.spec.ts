@@ -107,7 +107,7 @@ test("operations and member complete the booking, payment, access and refund jou
   await expect(admin.getByRole("status")).toContainText("允许进店");
   await scanner.getByLabel("当前进店码").fill(token);
   await scanner.getByRole("button", { name: "验证", exact: true }).click();
-  await expect(admin.getByRole("status")).toContainText("already_used");
+  await expect(admin.getByRole("status")).toContainText("进店码已使用");
 
   admin.on("dialog", (dialog) => dialog.accept());
   await admin.getByRole("button", { name: "订单管理", exact: true }).click();
@@ -122,7 +122,7 @@ test("operations and member complete the booking, payment, access and refund jou
   await member.getByRole("button", { name: "我的预约", exact: true }).click();
   await expect(
     member.locator(".data-row").filter({ hasText: "E2E 力量瑜伽" }),
-  ).toContainText("membership_refund");
+  ).toContainText("会员卡退款");
 });
 
 test("invalid remote credentials show an accessible error", async ({

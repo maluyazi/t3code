@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { AuthController, MockAuthApi } from "./index";
-import { MemorySecureStorage } from "@app/platform";
+import { AuthController, MockAuthApi, NotificationCenter } from "./index";
+import { InAppNotifications, MemorySecureStorage } from "@app/platform";
 
 describe("authentication flow", () => {
   it("signs in, restores the session and updates the profile", async () => {
@@ -31,5 +31,28 @@ describe("authentication flow", () => {
       controller.signInWithPhone("13800138000", "000000"),
     ).rejects.toThrow("Invalid");
     expect(controller.getState().status).toBe("anonymous");
+  });
+});
+
+describe("unified notifications", () => {
+  it("shares state with platform InAppNotifications and rejects unconfigured channels", async () => {
+    const inApp = new InAppNotifications();
+    const center = new NotificationCenter(inApp);
+    center.push("Saved", "Profile updated");
+    expect(center.snapshot).toHaveLength(1);
+    expect(inApp.snapshot).toHaveLength(1);
+    center.markAllRead();
+    expect(center.snapshot[0]?.read).toBe(true);
+
+    const channels = center.listExternalChannels();
+    expect(channels.map((c) => c.name)).toEqual([
+      "push",
+      "email",
+      "marketing-sms",
+    ]);
+    expect(channels.every((c) => !c.configured)).toBe(true);
+    await expect(
+      center.sendVia("push", "acct-1", "Hi", "Body"),
+    ).rejects.toThrow("not configured");
   });
 });

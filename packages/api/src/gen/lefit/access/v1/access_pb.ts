@@ -3,11 +3,13 @@
 /* eslint-disable */
 
 import type {
+  GenEnum,
   GenFile,
   GenMessage,
   GenService,
 } from "@bufbuild/protobuf/codegenv2";
 import {
+  enumDesc,
   fileDesc,
   messageDesc,
   serviceDesc,
@@ -22,7 +24,7 @@ import type { Message } from "@bufbuild/protobuf";
 export const file_lefit_access_v1_access: GenFile =
   /*@__PURE__*/
   fileDesc(
-    "ChxsZWZpdC9hY2Nlc3MvdjEvYWNjZXNzLnByb3RvEg9sZWZpdC5hY2Nlc3MudjEiXQoKQWNjZXNzUGFzcxINCgV0b2tlbhgBIAEoCRIQCghzdG9yZV9pZBgCIAEoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIlChFDcmVhdGVQYXNzUmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCSJJChFWZXJpZnlQYXNzUmVxdWVzdBINCgV0b2tlbhgBIAEoCRIQCghzdG9yZV9pZBgCIAEoCRITCgtkZXZpY2VfbmFtZRgDIAEoCSLRAQoMQWNjZXNzUmVjb3JkEgoKAmlkGAEgASgJEhIKCmFjY291bnRfaWQYAiABKAkSFAoMYWNjb3VudF9uYW1lGAMgASgJEhAKCHN0b3JlX2lkGAQgASgJEhIKCnN0b3JlX25hbWUYBSABKAkSEwoLZGV2aWNlX25hbWUYBiABKAkSDwoHYWxsb3dlZBgHIAEoCBIOCgZyZWFzb24YCCABKAkSLwoLdmVyaWZpZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImQKElZlcmlmeVBhc3NSZXNwb25zZRIPCgdhbGxvd2VkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRItCgZyZWNvcmQYAyABKAsyHS5sZWZpdC5hY2Nlc3MudjEuQWNjZXNzUmVjb3JkIk0KEkxpc3RSZWNvcmRzUmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCSJeChNMaXN0UmVjb3Jkc1Jlc3BvbnNlEi4KB3JlY29yZHMYASADKAsyHS5sZWZpdC5hY2Nlc3MudjEuQWNjZXNzUmVjb3JkEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCTKPAgoNQWNjZXNzU2VydmljZRJNCgpDcmVhdGVQYXNzEiIubGVmaXQuYWNjZXNzLnYxLkNyZWF0ZVBhc3NSZXF1ZXN0GhsubGVmaXQuYWNjZXNzLnYxLkFjY2Vzc1Bhc3MSVQoKVmVyaWZ5UGFzcxIiLmxlZml0LmFjY2Vzcy52MS5WZXJpZnlQYXNzUmVxdWVzdBojLmxlZml0LmFjY2Vzcy52MS5WZXJpZnlQYXNzUmVzcG9uc2USWAoLTGlzdFJlY29yZHMSIy5sZWZpdC5hY2Nlc3MudjEuTGlzdFJlY29yZHNSZXF1ZXN0GiQubGVmaXQuYWNjZXNzLnYxLkxpc3RSZWNvcmRzUmVzcG9uc2VCMVovYXBwL2luZnJhL2dvLW1vbmdvL2dlbi9sZWZpdC9hY2Nlc3MvdjE7YWNjZXNzdjFiBnByb3RvMw",
+    "ChxsZWZpdC9hY2Nlc3MvdjEvYWNjZXNzLnByb3RvEg9sZWZpdC5hY2Nlc3MudjEiXQoKQWNjZXNzUGFzcxINCgV0b2tlbhgBIAEoCRIQCghzdG9yZV9pZBgCIAEoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIlChFDcmVhdGVQYXNzUmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCSI/ChJDcmVhdGVQYXNzUmVzcG9uc2USKQoEcGFzcxgBIAEoCzIbLmxlZml0LmFjY2Vzcy52MS5BY2Nlc3NQYXNzIkkKEVZlcmlmeVBhc3NSZXF1ZXN0Eg0KBXRva2VuGAEgASgJEhAKCHN0b3JlX2lkGAIgASgJEhMKC2RldmljZV9uYW1lGAMgASgJIv0BCgxBY2Nlc3NSZWNvcmQSCgoCaWQYASABKAkSEgoKYWNjb3VudF9pZBgCIAEoCRIUCgxhY2NvdW50X25hbWUYAyABKAkSEAoIc3RvcmVfaWQYBCABKAkSEgoKc3RvcmVfbmFtZRgFIAEoCRITCgtkZXZpY2VfbmFtZRgGIAEoCRIPCgdhbGxvd2VkGAcgASgIEjoKDWRlbmlhbF9yZWFzb24YCCABKA4yIy5sZWZpdC5hY2Nlc3MudjEuQWNjZXNzRGVuaWFsUmVhc29uEi8KC3ZlcmlmaWVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKQAQoSVmVyaWZ5UGFzc1Jlc3BvbnNlEg8KB2FsbG93ZWQYASABKAgSOgoNZGVuaWFsX3JlYXNvbhgCIAEoDjIjLmxlZml0LmFjY2Vzcy52MS5BY2Nlc3NEZW5pYWxSZWFzb24SLQoGcmVjb3JkGAMgASgLMh0ubGVmaXQuYWNjZXNzLnYxLkFjY2Vzc1JlY29yZCJNChJMaXN0UmVjb3Jkc1JlcXVlc3QSEAoIc3RvcmVfaWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiXgoTTGlzdFJlY29yZHNSZXNwb25zZRIuCgdyZWNvcmRzGAEgAygLMh0ubGVmaXQuYWNjZXNzLnYxLkFjY2Vzc1JlY29yZBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkqqAIKEkFjY2Vzc0RlbmlhbFJlYXNvbhIkCiBBQ0NFU1NfREVOSUFMX1JFQVNPTl9VTlNQRUNJRklFRBAAEiUKIUFDQ0VTU19ERU5JQUxfUkVBU09OX0lOVkFMSURfUEFTUxABEiUKIUFDQ0VTU19ERU5JQUxfUkVBU09OX1VOS05PV05fUEFTUxACEicKI0FDQ0VTU19ERU5JQUxfUkVBU09OX1NUT1JFX01JU01BVENIEAMSIAocQUNDRVNTX0RFTklBTF9SRUFTT05fRVhQSVJFRBAEEiUKIUFDQ0VTU19ERU5JQUxfUkVBU09OX0FMUkVBRFlfVVNFRBAFEiwKKEFDQ0VTU19ERU5JQUxfUkVBU09OX05PX1ZBTElEX01FTUJFUlNISVAQBjKXAgoNQWNjZXNzU2VydmljZRJVCgpDcmVhdGVQYXNzEiIubGVmaXQuYWNjZXNzLnYxLkNyZWF0ZVBhc3NSZXF1ZXN0GiMubGVmaXQuYWNjZXNzLnYxLkNyZWF0ZVBhc3NSZXNwb25zZRJVCgpWZXJpZnlQYXNzEiIubGVmaXQuYWNjZXNzLnYxLlZlcmlmeVBhc3NSZXF1ZXN0GiMubGVmaXQuYWNjZXNzLnYxLlZlcmlmeVBhc3NSZXNwb25zZRJYCgtMaXN0UmVjb3JkcxIjLmxlZml0LmFjY2Vzcy52MS5MaXN0UmVjb3Jkc1JlcXVlc3QaJC5sZWZpdC5hY2Nlc3MudjEuTGlzdFJlY29yZHNSZXNwb25zZUIxWi9hcHAvc2VydmljZXMvbGVmaXQvZ2VuL2xlZml0L2FjY2Vzcy92MTthY2Nlc3N2MWIGcHJvdG8z",
     [file_google_protobuf_timestamp],
   );
 
@@ -73,6 +75,25 @@ export const CreatePassRequestSchema: GenMessage<CreatePassRequest> =
   messageDesc(file_lefit_access_v1_access, 1);
 
 /**
+ * @generated from message lefit.access.v1.CreatePassResponse
+ */
+export type CreatePassResponse =
+  Message<"lefit.access.v1.CreatePassResponse"> & {
+    /**
+     * @generated from field: lefit.access.v1.AccessPass pass = 1;
+     */
+    pass?: AccessPass;
+  };
+
+/**
+ * Describes the message lefit.access.v1.CreatePassResponse.
+ * Use `create(CreatePassResponseSchema)` to create a new message.
+ */
+export const CreatePassResponseSchema: GenMessage<CreatePassResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_access_v1_access, 2);
+
+/**
  * @generated from message lefit.access.v1.VerifyPassRequest
  */
 export type VerifyPassRequest = Message<"lefit.access.v1.VerifyPassRequest"> & {
@@ -98,7 +119,7 @@ export type VerifyPassRequest = Message<"lefit.access.v1.VerifyPassRequest"> & {
  */
 export const VerifyPassRequestSchema: GenMessage<VerifyPassRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_access_v1_access, 2);
+  messageDesc(file_lefit_access_v1_access, 3);
 
 /**
  * @generated from message lefit.access.v1.AccessRecord
@@ -140,9 +161,9 @@ export type AccessRecord = Message<"lefit.access.v1.AccessRecord"> & {
   allowed: boolean;
 
   /**
-   * @generated from field: string reason = 8;
+   * @generated from field: lefit.access.v1.AccessDenialReason denial_reason = 8;
    */
-  reason: string;
+  denialReason: AccessDenialReason;
 
   /**
    * @generated from field: google.protobuf.Timestamp verified_at = 9;
@@ -156,7 +177,7 @@ export type AccessRecord = Message<"lefit.access.v1.AccessRecord"> & {
  */
 export const AccessRecordSchema: GenMessage<AccessRecord> =
   /*@__PURE__*/
-  messageDesc(file_lefit_access_v1_access, 3);
+  messageDesc(file_lefit_access_v1_access, 4);
 
 /**
  * @generated from message lefit.access.v1.VerifyPassResponse
@@ -169,9 +190,9 @@ export type VerifyPassResponse =
     allowed: boolean;
 
     /**
-     * @generated from field: string reason = 2;
+     * @generated from field: lefit.access.v1.AccessDenialReason denial_reason = 2;
      */
-    reason: string;
+    denialReason: AccessDenialReason;
 
     /**
      * @generated from field: lefit.access.v1.AccessRecord record = 3;
@@ -185,7 +206,7 @@ export type VerifyPassResponse =
  */
 export const VerifyPassResponseSchema: GenMessage<VerifyPassResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_access_v1_access, 4);
+  messageDesc(file_lefit_access_v1_access, 5);
 
 /**
  * @generated from message lefit.access.v1.ListRecordsRequest
@@ -214,7 +235,7 @@ export type ListRecordsRequest =
  */
 export const ListRecordsRequestSchema: GenMessage<ListRecordsRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_access_v1_access, 5);
+  messageDesc(file_lefit_access_v1_access, 6);
 
 /**
  * @generated from message lefit.access.v1.ListRecordsResponse
@@ -238,7 +259,54 @@ export type ListRecordsResponse =
  */
 export const ListRecordsResponseSchema: GenMessage<ListRecordsResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_access_v1_access, 6);
+  messageDesc(file_lefit_access_v1_access, 7);
+
+/**
+ * @generated from enum lefit.access.v1.AccessDenialReason
+ */
+export enum AccessDenialReason {
+  /**
+   * @generated from enum value: ACCESS_DENIAL_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: ACCESS_DENIAL_REASON_INVALID_PASS = 1;
+   */
+  INVALID_PASS = 1,
+
+  /**
+   * @generated from enum value: ACCESS_DENIAL_REASON_UNKNOWN_PASS = 2;
+   */
+  UNKNOWN_PASS = 2,
+
+  /**
+   * @generated from enum value: ACCESS_DENIAL_REASON_STORE_MISMATCH = 3;
+   */
+  STORE_MISMATCH = 3,
+
+  /**
+   * @generated from enum value: ACCESS_DENIAL_REASON_EXPIRED = 4;
+   */
+  EXPIRED = 4,
+
+  /**
+   * @generated from enum value: ACCESS_DENIAL_REASON_ALREADY_USED = 5;
+   */
+  ALREADY_USED = 5,
+
+  /**
+   * @generated from enum value: ACCESS_DENIAL_REASON_NO_VALID_MEMBERSHIP = 6;
+   */
+  NO_VALID_MEMBERSHIP = 6,
+}
+
+/**
+ * Describes the enum lefit.access.v1.AccessDenialReason.
+ */
+export const AccessDenialReasonSchema: GenEnum<AccessDenialReason> =
+  /*@__PURE__*/
+  enumDesc(file_lefit_access_v1_access, 0);
 
 /**
  * @generated from service lefit.access.v1.AccessService
@@ -250,7 +318,7 @@ export const AccessService: GenService<{
   createPass: {
     methodKind: "unary";
     input: typeof CreatePassRequestSchema;
-    output: typeof AccessPassSchema;
+    output: typeof CreatePassResponseSchema;
   };
   /**
    * @generated from rpc lefit.access.v1.AccessService.VerifyPass

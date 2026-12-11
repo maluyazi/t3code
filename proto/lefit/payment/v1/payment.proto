@@ -2,18 +2,22 @@ syntax = "proto3";
 
 package lefit.payment.v1;
 
-option go_package = "app/infra/go-mongo/gen/lefit/payment/v1;paymentv1";
+option go_package = "app/services/lefit/gen/lefit/payment/v1;paymentv1";
 
 import "google/protobuf/timestamp.proto";
 
 service PaymentService {
   rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
-  rpc CreateProduct(CreateProductRequest) returns (MembershipProduct);
-  rpc UpdateProduct(UpdateProductRequest) returns (MembershipProduct);
-  rpc CreateOrder(CreateOrderRequest) returns (MembershipOrder);
-  rpc PayOrder(PayOrderRequest) returns (MembershipOrder);
-  rpc CancelOrder(CancelOrderRequest) returns (MembershipOrder);
-  rpc RefundOrder(RefundOrderRequest) returns (MembershipOrder);
+  rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
+  rpc UpdateProduct(UpdateProductRequest) returns (UpdateProductResponse);
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  // Creates a provider payment intent (e.g. WeChat Pay prepay or Mock intent).
+  // Real providers confirm payment strictly through the server webhook endpoint.
+  rpc InitiatePayment(InitiatePaymentRequest) returns (InitiatePaymentResponse);
+  // Explicitly simulates a provider callback when the configured provider is Mock.
+  rpc SimulateMockPayment(SimulateMockPaymentRequest) returns (SimulateMockPaymentResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse);
+  rpc RefundOrder(RefundOrderRequest) returns (RefundOrderResponse);
   rpc ListMyOrders(ListMyOrdersRequest) returns (ListMyOrdersResponse);
   rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
   rpc ListMyCards(ListMyCardsRequest) returns (ListMyCardsResponse);
@@ -28,13 +32,49 @@ message MembershipProduct {
   int32 duration_days = 6;
   bool active = 7;
 }
-message CreateProductRequest { string store_id = 1; string name = 2; int64 price_cents = 3; int32 duration_days = 4; }
-message UpdateProductRequest { string id = 1; string name = 2; int64 price_cents = 3; bool active = 4; }
-message ListProductsRequest { string store_id = 1; }
-message ListProductsResponse { repeated MembershipProduct products = 1; }
-message CreateOrderRequest { string product_id = 1; string idempotency_key = 2; }
 
-enum OrderStatus { ORDER_STATUS_UNSPECIFIED = 0; ORDER_STATUS_PENDING = 1; ORDER_STATUS_PAID = 2; ORDER_STATUS_REFUNDED = 3; ORDER_STATUS_CANCELLED = 4; }
+message CreateProductRequest {
+  string store_id = 1;
+  string name = 2;
+  int64 price_cents = 3;
+  int32 duration_days = 4;
+  string idempotency_key = 5;
+}
+message CreateProductResponse {
+  MembershipProduct product = 1;
+}
+
+message UpdateProductRequest {
+  string id = 1;
+  string name = 2;
+  int64 price_cents = 3;
+  bool active = 4;
+}
+message UpdateProductResponse {
+  MembershipProduct product = 1;
+}
+
+message ListProductsRequest {
+  string store_id = 1;
+}
+message ListProductsResponse {
+  repeated MembershipProduct products = 1;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING = 1;
+  ORDER_STATUS_PAID = 2;
+  ORDER_STATUS_REFUNDED = 3;
+  ORDER_STATUS_CANCELLED = 4;
+}
+
+enum PaymentOutcome {
+  PAYMENT_OUTCOME_UNSPECIFIED = 0;
+  PAYMENT_OUTCOME_SUCCEEDED = 1;
+  PAYMENT_OUTCOME_FAILED = 2;
+}
+
 message MembershipOrder {
   string id = 1;
   string account_id = 2;
@@ -50,20 +90,77 @@ message MembershipOrder {
   google.protobuf.Timestamp paid_at = 12;
   google.protobuf.Timestamp refunded_at = 13;
 }
-message PayOrderRequest {
+
+message CreateOrderRequest {
+  string product_id = 1;
+  string idempotency_key = 2;
+}
+message CreateOrderResponse {
+  MembershipOrder order = 1;
+}
+
+message InitiatePaymentRequest {
   string order_id = 1;
-  // Only the explicitly selected Mock provider accepts this simulation.
-  string mock_outcome = 2;
+  string idempotency_key = 2;
+}
+message InitiatePaymentResponse {
+  MembershipOrder order = 1;
+  string provider = 2;
+  string payment_reference = 3;
+  string client_payload = 4;
+}
+
+message SimulateMockPaymentRequest {
+  string order_id = 1;
+  PaymentOutcome outcome = 2;
   string idempotency_key = 3;
 }
-message CancelOrderRequest { string order_id = 1; }
-message RefundOrderRequest { string order_id = 1; }
-message ListMyOrdersRequest {}
-message ListMyOrdersResponse { repeated MembershipOrder orders = 1; }
-message ListOrdersRequest { string store_id = 1; OrderStatus status = 2; }
-message ListOrdersResponse { repeated MembershipOrder orders = 1; }
+message SimulateMockPaymentResponse {
+  MembershipOrder order = 1;
+}
 
-enum CardStatus { CARD_STATUS_UNSPECIFIED = 0; CARD_STATUS_ACTIVE = 1; CARD_STATUS_EXPIRED = 2; CARD_STATUS_REFUNDED = 3; }
+message CancelOrderRequest {
+  string order_id = 1;
+}
+message CancelOrderResponse {
+  MembershipOrder order = 1;
+}
+
+message RefundOrderRequest {
+  string order_id = 1;
+  string idempotency_key = 2;
+}
+message RefundOrderResponse {
+  MembershipOrder order = 1;
+}
+
+message ListMyOrdersRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+message ListMyOrdersResponse {
+  repeated MembershipOrder orders = 1;
+  string next_page_token = 2;
+}
+
+message ListOrdersRequest {
+  string store_id = 1;
+  OrderStatus status = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+message ListOrdersResponse {
+  repeated MembershipOrder orders = 1;
+  string next_page_token = 2;
+}
+
+enum CardStatus {
+  CARD_STATUS_UNSPECIFIED = 0;
+  CARD_STATUS_ACTIVE = 1;
+  CARD_STATUS_EXPIRED = 2;
+  CARD_STATUS_REFUNDED = 3;
+}
+
 message MembershipCard {
   string id = 1;
   string store_id = 2;
@@ -72,5 +169,8 @@ message MembershipCard {
   google.protobuf.Timestamp expires_at = 5;
   CardStatus status = 6;
 }
+
 message ListMyCardsRequest {}
-message ListMyCardsResponse { repeated MembershipCard cards = 1; }
+message ListMyCardsResponse {
+  repeated MembershipCard cards = 1;
+}

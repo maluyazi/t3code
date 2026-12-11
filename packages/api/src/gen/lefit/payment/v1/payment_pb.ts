@@ -24,7 +24,7 @@ import type { Message } from "@bufbuild/protobuf";
 export const file_lefit_payment_v1_payment: GenFile =
   /*@__PURE__*/
   fileDesc(
-    "Ch5sZWZpdC9wYXltZW50L3YxL3BheW1lbnQucHJvdG8SEGxlZml0LnBheW1lbnQudjEijwEKEU1lbWJlcnNoaXBQcm9kdWN0EgoKAmlkGAEgASgJEhAKCHN0b3JlX2lkGAIgASgJEhIKCnN0b3JlX25hbWUYAyABKAkSDAoEbmFtZRgEIAEoCRITCgtwcmljZV9jZW50cxgFIAEoAxIVCg1kdXJhdGlvbl9kYXlzGAYgASgFEg4KBmFjdGl2ZRgHIAEoCCJiChRDcmVhdGVQcm9kdWN0UmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC3ByaWNlX2NlbnRzGAMgASgDEhUKDWR1cmF0aW9uX2RheXMYBCABKAUiVQoUVXBkYXRlUHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtwcmljZV9jZW50cxgDIAEoAxIOCgZhY3RpdmUYBCABKAgiJwoTTGlzdFByb2R1Y3RzUmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCSJNChRMaXN0UHJvZHVjdHNSZXNwb25zZRI1Cghwcm9kdWN0cxgBIAMoCzIjLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcFByb2R1Y3QiQQoSQ3JlYXRlT3JkZXJSZXF1ZXN0EhIKCnByb2R1Y3RfaWQYASABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJIogDCg9NZW1iZXJzaGlwT3JkZXISCgoCaWQYASABKAkSEgoKYWNjb3VudF9pZBgCIAEoCRISCgpwcm9kdWN0X2lkGAMgASgJEhQKDHByb2R1Y3RfbmFtZRgEIAEoCRIQCghzdG9yZV9pZBgFIAEoCRISCgpzdG9yZV9uYW1lGAYgASgJEhMKC3ByaWNlX2NlbnRzGAcgASgDEi0KBnN0YXR1cxgIIAEoDjIdLmxlZml0LnBheW1lbnQudjEuT3JkZXJTdGF0dXMSGAoQcGF5bWVudF9wcm92aWRlchgJIAEoCRIZChFwYXltZW50X3JlZmVyZW5jZRgKIAEoCRIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdwYWlkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtyZWZ1bmRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUgoPUGF5T3JkZXJSZXF1ZXN0EhAKCG9yZGVyX2lkGAEgASgJEhQKDG1vY2tfb3V0Y29tZRgCIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAkiJgoSQ2FuY2VsT3JkZXJSZXF1ZXN0EhAKCG9yZGVyX2lkGAEgASgJIiYKElJlZnVuZE9yZGVyUmVxdWVzdBIQCghvcmRlcl9pZBgBIAEoCSIVChNMaXN0TXlPcmRlcnNSZXF1ZXN0IkkKFExpc3RNeU9yZGVyc1Jlc3BvbnNlEjEKBm9yZGVycxgBIAMoCzIhLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyIlQKEUxpc3RPcmRlcnNSZXF1ZXN0EhAKCHN0b3JlX2lkGAEgASgJEi0KBnN0YXR1cxgCIAEoDjIdLmxlZml0LnBheW1lbnQudjEuT3JkZXJTdGF0dXMiRwoSTGlzdE9yZGVyc1Jlc3BvbnNlEjEKBm9yZGVycxgBIAMoCzIhLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyIs8BCg5NZW1iZXJzaGlwQ2FyZBIKCgJpZBgBIAEoCRIQCghzdG9yZV9pZBgCIAEoCRISCgpzdG9yZV9uYW1lGAMgASgJEi0KCXN0YXJ0c19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoGc3RhdHVzGAYgASgOMhwubGVmaXQucGF5bWVudC52MS5DYXJkU3RhdHVzIhQKEkxpc3RNeUNhcmRzUmVxdWVzdCJGChNMaXN0TXlDYXJkc1Jlc3BvbnNlEi8KBWNhcmRzGAEgAygLMiAubGVmaXQucGF5bWVudC52MS5NZW1iZXJzaGlwQ2FyZCqTAQoLT3JkZXJTdGF0dXMSHAoYT1JERVJfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGAoUT1JERVJfU1RBVFVTX1BFTkRJTkcQARIVChFPUkRFUl9TVEFUVVNfUEFJRBACEhkKFU9SREVSX1NUQVRVU19SRUZVTkRFRBADEhoKFk9SREVSX1NUQVRVU19DQU5DRUxMRUQQBCp0CgpDYXJkU3RhdHVzEhsKF0NBUkRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFgoSQ0FSRF9TVEFUVVNfQUNUSVZFEAESFwoTQ0FSRF9TVEFUVVNfRVhQSVJFRBACEhgKFENBUkRfU1RBVFVTX1JFRlVOREVEEAMymQcKDlBheW1lbnRTZXJ2aWNlEl0KDExpc3RQcm9kdWN0cxIlLmxlZml0LnBheW1lbnQudjEuTGlzdFByb2R1Y3RzUmVxdWVzdBomLmxlZml0LnBheW1lbnQudjEuTGlzdFByb2R1Y3RzUmVzcG9uc2USXAoNQ3JlYXRlUHJvZHVjdBImLmxlZml0LnBheW1lbnQudjEuQ3JlYXRlUHJvZHVjdFJlcXVlc3QaIy5sZWZpdC5wYXltZW50LnYxLk1lbWJlcnNoaXBQcm9kdWN0ElwKDVVwZGF0ZVByb2R1Y3QSJi5sZWZpdC5wYXltZW50LnYxLlVwZGF0ZVByb2R1Y3RSZXF1ZXN0GiMubGVmaXQucGF5bWVudC52MS5NZW1iZXJzaGlwUHJvZHVjdBJWCgtDcmVhdGVPcmRlchIkLmxlZml0LnBheW1lbnQudjEuQ3JlYXRlT3JkZXJSZXF1ZXN0GiEubGVmaXQucGF5bWVudC52MS5NZW1iZXJzaGlwT3JkZXISUAoIUGF5T3JkZXISIS5sZWZpdC5wYXltZW50LnYxLlBheU9yZGVyUmVxdWVzdBohLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyElYKC0NhbmNlbE9yZGVyEiQubGVmaXQucGF5bWVudC52MS5DYW5jZWxPcmRlclJlcXVlc3QaIS5sZWZpdC5wYXltZW50LnYxLk1lbWJlcnNoaXBPcmRlchJWCgtSZWZ1bmRPcmRlchIkLmxlZml0LnBheW1lbnQudjEuUmVmdW5kT3JkZXJSZXF1ZXN0GiEubGVmaXQucGF5bWVudC52MS5NZW1iZXJzaGlwT3JkZXISXQoMTGlzdE15T3JkZXJzEiUubGVmaXQucGF5bWVudC52MS5MaXN0TXlPcmRlcnNSZXF1ZXN0GiYubGVmaXQucGF5bWVudC52MS5MaXN0TXlPcmRlcnNSZXNwb25zZRJXCgpMaXN0T3JkZXJzEiMubGVmaXQucGF5bWVudC52MS5MaXN0T3JkZXJzUmVxdWVzdBokLmxlZml0LnBheW1lbnQudjEuTGlzdE9yZGVyc1Jlc3BvbnNlEloKC0xpc3RNeUNhcmRzEiQubGVmaXQucGF5bWVudC52MS5MaXN0TXlDYXJkc1JlcXVlc3QaJS5sZWZpdC5wYXltZW50LnYxLkxpc3RNeUNhcmRzUmVzcG9uc2VCM1oxYXBwL2luZnJhL2dvLW1vbmdvL2dlbi9sZWZpdC9wYXltZW50L3YxO3BheW1lbnR2MWIGcHJvdG8z",
+    "Ch5sZWZpdC9wYXltZW50L3YxL3BheW1lbnQucHJvdG8SEGxlZml0LnBheW1lbnQudjEijwEKEU1lbWJlcnNoaXBQcm9kdWN0EgoKAmlkGAEgASgJEhAKCHN0b3JlX2lkGAIgASgJEhIKCnN0b3JlX25hbWUYAyABKAkSDAoEbmFtZRgEIAEoCRITCgtwcmljZV9jZW50cxgFIAEoAxIVCg1kdXJhdGlvbl9kYXlzGAYgASgFEg4KBmFjdGl2ZRgHIAEoCCJ7ChRDcmVhdGVQcm9kdWN0UmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC3ByaWNlX2NlbnRzGAMgASgDEhUKDWR1cmF0aW9uX2RheXMYBCABKAUSFwoPaWRlbXBvdGVuY3lfa2V5GAUgASgJIk0KFUNyZWF0ZVByb2R1Y3RSZXNwb25zZRI0Cgdwcm9kdWN0GAEgASgLMiMubGVmaXQucGF5bWVudC52MS5NZW1iZXJzaGlwUHJvZHVjdCJVChRVcGRhdGVQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC3ByaWNlX2NlbnRzGAMgASgDEg4KBmFjdGl2ZRgEIAEoCCJNChVVcGRhdGVQcm9kdWN0UmVzcG9uc2USNAoHcHJvZHVjdBgBIAEoCzIjLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcFByb2R1Y3QiJwoTTGlzdFByb2R1Y3RzUmVxdWVzdBIQCghzdG9yZV9pZBgBIAEoCSJNChRMaXN0UHJvZHVjdHNSZXNwb25zZRI1Cghwcm9kdWN0cxgBIAMoCzIjLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcFByb2R1Y3QiiAMKD01lbWJlcnNoaXBPcmRlchIKCgJpZBgBIAEoCRISCgphY2NvdW50X2lkGAIgASgJEhIKCnByb2R1Y3RfaWQYAyABKAkSFAoMcHJvZHVjdF9uYW1lGAQgASgJEhAKCHN0b3JlX2lkGAUgASgJEhIKCnN0b3JlX25hbWUYBiABKAkSEwoLcHJpY2VfY2VudHMYByABKAMSLQoGc3RhdHVzGAggASgOMh0ubGVmaXQucGF5bWVudC52MS5PcmRlclN0YXR1cxIYChBwYXltZW50X3Byb3ZpZGVyGAkgASgJEhkKEXBheW1lbnRfcmVmZXJlbmNlGAogASgJEi4KCmNyZWF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEisKB3BhaWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3JlZnVuZGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJBChJDcmVhdGVPcmRlclJlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAiABKAkiRwoTQ3JlYXRlT3JkZXJSZXNwb25zZRIwCgVvcmRlchgBIAEoCzIhLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyIkMKFkluaXRpYXRlUGF5bWVudFJlcXVlc3QSEAoIb3JkZXJfaWQYASABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJIpABChdJbml0aWF0ZVBheW1lbnRSZXNwb25zZRIwCgVvcmRlchgBIAEoCzIhLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyEhAKCHByb3ZpZGVyGAIgASgJEhkKEXBheW1lbnRfcmVmZXJlbmNlGAMgASgJEhYKDmNsaWVudF9wYXlsb2FkGAQgASgJInoKGlNpbXVsYXRlTW9ja1BheW1lbnRSZXF1ZXN0EhAKCG9yZGVyX2lkGAEgASgJEjEKB291dGNvbWUYAiABKA4yIC5sZWZpdC5wYXltZW50LnYxLlBheW1lbnRPdXRjb21lEhcKD2lkZW1wb3RlbmN5X2tleRgDIAEoCSJPChtTaW11bGF0ZU1vY2tQYXltZW50UmVzcG9uc2USMAoFb3JkZXIYASABKAsyIS5sZWZpdC5wYXltZW50LnYxLk1lbWJlcnNoaXBPcmRlciImChJDYW5jZWxPcmRlclJlcXVlc3QSEAoIb3JkZXJfaWQYASABKAkiRwoTQ2FuY2VsT3JkZXJSZXNwb25zZRIwCgVvcmRlchgBIAEoCzIhLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyIj8KElJlZnVuZE9yZGVyUmVxdWVzdBIQCghvcmRlcl9pZBgBIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAiABKAkiRwoTUmVmdW5kT3JkZXJSZXNwb25zZRIwCgVvcmRlchgBIAEoCzIhLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyIjwKE0xpc3RNeU9yZGVyc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiYgoUTGlzdE15T3JkZXJzUmVzcG9uc2USMQoGb3JkZXJzGAEgAygLMiEubGVmaXQucGF5bWVudC52MS5NZW1iZXJzaGlwT3JkZXISFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJInsKEUxpc3RPcmRlcnNSZXF1ZXN0EhAKCHN0b3JlX2lkGAEgASgJEi0KBnN0YXR1cxgCIAEoDjIdLmxlZml0LnBheW1lbnQudjEuT3JkZXJTdGF0dXMSEQoJcGFnZV9zaXplGAMgASgFEhIKCnBhZ2VfdG9rZW4YBCABKAkiYAoSTGlzdE9yZGVyc1Jlc3BvbnNlEjEKBm9yZGVycxgBIAMoCzIhLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcE9yZGVyEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSLPAQoOTWVtYmVyc2hpcENhcmQSCgoCaWQYASABKAkSEAoIc3RvcmVfaWQYAiABKAkSEgoKc3RvcmVfbmFtZRgDIAEoCRItCglzdGFydHNfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKBnN0YXR1cxgGIAEoDjIcLmxlZml0LnBheW1lbnQudjEuQ2FyZFN0YXR1cyIUChJMaXN0TXlDYXJkc1JlcXVlc3QiRgoTTGlzdE15Q2FyZHNSZXNwb25zZRIvCgVjYXJkcxgBIAMoCzIgLmxlZml0LnBheW1lbnQudjEuTWVtYmVyc2hpcENhcmQqkwEKC09yZGVyU3RhdHVzEhwKGE9SREVSX1NUQVRVU19VTlNQRUNJRklFRBAAEhgKFE9SREVSX1NUQVRVU19QRU5ESU5HEAESFQoRT1JERVJfU1RBVFVTX1BBSUQQAhIZChVPUkRFUl9TVEFUVVNfUkVGVU5ERUQQAxIaChZPUkRFUl9TVEFUVVNfQ0FOQ0VMTEVEEAQqbAoOUGF5bWVudE91dGNvbWUSHwobUEFZTUVOVF9PVVRDT01FX1VOU1BFQ0lGSUVEEAASHQoZUEFZTUVOVF9PVVRDT01FX1NVQ0NFRURFRBABEhoKFlBBWU1FTlRfT1VUQ09NRV9GQUlMRUQQAip0CgpDYXJkU3RhdHVzEhsKF0NBUkRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFgoSQ0FSRF9TVEFUVVNfQUNUSVZFEAESFwoTQ0FSRF9TVEFUVVNfRVhQSVJFRBACEhgKFENBUkRfU1RBVFVTX1JFRlVOREVEEAMytwgKDlBheW1lbnRTZXJ2aWNlEl0KDExpc3RQcm9kdWN0cxIlLmxlZml0LnBheW1lbnQudjEuTGlzdFByb2R1Y3RzUmVxdWVzdBomLmxlZml0LnBheW1lbnQudjEuTGlzdFByb2R1Y3RzUmVzcG9uc2USYAoNQ3JlYXRlUHJvZHVjdBImLmxlZml0LnBheW1lbnQudjEuQ3JlYXRlUHJvZHVjdFJlcXVlc3QaJy5sZWZpdC5wYXltZW50LnYxLkNyZWF0ZVByb2R1Y3RSZXNwb25zZRJgCg1VcGRhdGVQcm9kdWN0EiYubGVmaXQucGF5bWVudC52MS5VcGRhdGVQcm9kdWN0UmVxdWVzdBonLmxlZml0LnBheW1lbnQudjEuVXBkYXRlUHJvZHVjdFJlc3BvbnNlEloKC0NyZWF0ZU9yZGVyEiQubGVmaXQucGF5bWVudC52MS5DcmVhdGVPcmRlclJlcXVlc3QaJS5sZWZpdC5wYXltZW50LnYxLkNyZWF0ZU9yZGVyUmVzcG9uc2USZgoPSW5pdGlhdGVQYXltZW50EigubGVmaXQucGF5bWVudC52MS5Jbml0aWF0ZVBheW1lbnRSZXF1ZXN0GikubGVmaXQucGF5bWVudC52MS5Jbml0aWF0ZVBheW1lbnRSZXNwb25zZRJyChNTaW11bGF0ZU1vY2tQYXltZW50EiwubGVmaXQucGF5bWVudC52MS5TaW11bGF0ZU1vY2tQYXltZW50UmVxdWVzdBotLmxlZml0LnBheW1lbnQudjEuU2ltdWxhdGVNb2NrUGF5bWVudFJlc3BvbnNlEloKC0NhbmNlbE9yZGVyEiQubGVmaXQucGF5bWVudC52MS5DYW5jZWxPcmRlclJlcXVlc3QaJS5sZWZpdC5wYXltZW50LnYxLkNhbmNlbE9yZGVyUmVzcG9uc2USWgoLUmVmdW5kT3JkZXISJC5sZWZpdC5wYXltZW50LnYxLlJlZnVuZE9yZGVyUmVxdWVzdBolLmxlZml0LnBheW1lbnQudjEuUmVmdW5kT3JkZXJSZXNwb25zZRJdCgxMaXN0TXlPcmRlcnMSJS5sZWZpdC5wYXltZW50LnYxLkxpc3RNeU9yZGVyc1JlcXVlc3QaJi5sZWZpdC5wYXltZW50LnYxLkxpc3RNeU9yZGVyc1Jlc3BvbnNlElcKCkxpc3RPcmRlcnMSIy5sZWZpdC5wYXltZW50LnYxLkxpc3RPcmRlcnNSZXF1ZXN0GiQubGVmaXQucGF5bWVudC52MS5MaXN0T3JkZXJzUmVzcG9uc2USWgoLTGlzdE15Q2FyZHMSJC5sZWZpdC5wYXltZW50LnYxLkxpc3RNeUNhcmRzUmVxdWVzdBolLmxlZml0LnBheW1lbnQudjEuTGlzdE15Q2FyZHNSZXNwb25zZUIzWjFhcHAvc2VydmljZXMvbGVmaXQvZ2VuL2xlZml0L3BheW1lbnQvdjE7cGF5bWVudHYxYgZwcm90bzM",
     [file_google_protobuf_timestamp],
   );
 
@@ -101,6 +101,11 @@ export type CreateProductRequest =
      * @generated from field: int32 duration_days = 4;
      */
     durationDays: number;
+
+    /**
+     * @generated from field: string idempotency_key = 5;
+     */
+    idempotencyKey: string;
   };
 
 /**
@@ -110,6 +115,25 @@ export type CreateProductRequest =
 export const CreateProductRequestSchema: GenMessage<CreateProductRequest> =
   /*@__PURE__*/
   messageDesc(file_lefit_payment_v1_payment, 1);
+
+/**
+ * @generated from message lefit.payment.v1.CreateProductResponse
+ */
+export type CreateProductResponse =
+  Message<"lefit.payment.v1.CreateProductResponse"> & {
+    /**
+     * @generated from field: lefit.payment.v1.MembershipProduct product = 1;
+     */
+    product?: MembershipProduct;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.CreateProductResponse.
+ * Use `create(CreateProductResponseSchema)` to create a new message.
+ */
+export const CreateProductResponseSchema: GenMessage<CreateProductResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 2);
 
 /**
  * @generated from message lefit.payment.v1.UpdateProductRequest
@@ -143,7 +167,26 @@ export type UpdateProductRequest =
  */
 export const UpdateProductRequestSchema: GenMessage<UpdateProductRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 2);
+  messageDesc(file_lefit_payment_v1_payment, 3);
+
+/**
+ * @generated from message lefit.payment.v1.UpdateProductResponse
+ */
+export type UpdateProductResponse =
+  Message<"lefit.payment.v1.UpdateProductResponse"> & {
+    /**
+     * @generated from field: lefit.payment.v1.MembershipProduct product = 1;
+     */
+    product?: MembershipProduct;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.UpdateProductResponse.
+ * Use `create(UpdateProductResponseSchema)` to create a new message.
+ */
+export const UpdateProductResponseSchema: GenMessage<UpdateProductResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 4);
 
 /**
  * @generated from message lefit.payment.v1.ListProductsRequest
@@ -162,7 +205,7 @@ export type ListProductsRequest =
  */
 export const ListProductsRequestSchema: GenMessage<ListProductsRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 3);
+  messageDesc(file_lefit_payment_v1_payment, 5);
 
 /**
  * @generated from message lefit.payment.v1.ListProductsResponse
@@ -181,31 +224,7 @@ export type ListProductsResponse =
  */
 export const ListProductsResponseSchema: GenMessage<ListProductsResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 4);
-
-/**
- * @generated from message lefit.payment.v1.CreateOrderRequest
- */
-export type CreateOrderRequest =
-  Message<"lefit.payment.v1.CreateOrderRequest"> & {
-    /**
-     * @generated from field: string product_id = 1;
-     */
-    productId: string;
-
-    /**
-     * @generated from field: string idempotency_key = 2;
-     */
-    idempotencyKey: string;
-  };
-
-/**
- * Describes the message lefit.payment.v1.CreateOrderRequest.
- * Use `create(CreateOrderRequestSchema)` to create a new message.
- */
-export const CreateOrderRequestSchema: GenMessage<CreateOrderRequest> =
-  /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 5);
+  messageDesc(file_lefit_payment_v1_payment, 6);
 
 /**
  * @generated from message lefit.payment.v1.MembershipOrder
@@ -283,37 +302,156 @@ export type MembershipOrder = Message<"lefit.payment.v1.MembershipOrder"> & {
  */
 export const MembershipOrderSchema: GenMessage<MembershipOrder> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 6);
-
-/**
- * @generated from message lefit.payment.v1.PayOrderRequest
- */
-export type PayOrderRequest = Message<"lefit.payment.v1.PayOrderRequest"> & {
-  /**
-   * @generated from field: string order_id = 1;
-   */
-  orderId: string;
-
-  /**
-   * Only the explicitly selected Mock provider accepts this simulation.
-   *
-   * @generated from field: string mock_outcome = 2;
-   */
-  mockOutcome: string;
-
-  /**
-   * @generated from field: string idempotency_key = 3;
-   */
-  idempotencyKey: string;
-};
-
-/**
- * Describes the message lefit.payment.v1.PayOrderRequest.
- * Use `create(PayOrderRequestSchema)` to create a new message.
- */
-export const PayOrderRequestSchema: GenMessage<PayOrderRequest> =
-  /*@__PURE__*/
   messageDesc(file_lefit_payment_v1_payment, 7);
+
+/**
+ * @generated from message lefit.payment.v1.CreateOrderRequest
+ */
+export type CreateOrderRequest =
+  Message<"lefit.payment.v1.CreateOrderRequest"> & {
+    /**
+     * @generated from field: string product_id = 1;
+     */
+    productId: string;
+
+    /**
+     * @generated from field: string idempotency_key = 2;
+     */
+    idempotencyKey: string;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.CreateOrderRequest.
+ * Use `create(CreateOrderRequestSchema)` to create a new message.
+ */
+export const CreateOrderRequestSchema: GenMessage<CreateOrderRequest> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 8);
+
+/**
+ * @generated from message lefit.payment.v1.CreateOrderResponse
+ */
+export type CreateOrderResponse =
+  Message<"lefit.payment.v1.CreateOrderResponse"> & {
+    /**
+     * @generated from field: lefit.payment.v1.MembershipOrder order = 1;
+     */
+    order?: MembershipOrder;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.CreateOrderResponse.
+ * Use `create(CreateOrderResponseSchema)` to create a new message.
+ */
+export const CreateOrderResponseSchema: GenMessage<CreateOrderResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 9);
+
+/**
+ * @generated from message lefit.payment.v1.InitiatePaymentRequest
+ */
+export type InitiatePaymentRequest =
+  Message<"lefit.payment.v1.InitiatePaymentRequest"> & {
+    /**
+     * @generated from field: string order_id = 1;
+     */
+    orderId: string;
+
+    /**
+     * @generated from field: string idempotency_key = 2;
+     */
+    idempotencyKey: string;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.InitiatePaymentRequest.
+ * Use `create(InitiatePaymentRequestSchema)` to create a new message.
+ */
+export const InitiatePaymentRequestSchema: GenMessage<InitiatePaymentRequest> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 10);
+
+/**
+ * @generated from message lefit.payment.v1.InitiatePaymentResponse
+ */
+export type InitiatePaymentResponse =
+  Message<"lefit.payment.v1.InitiatePaymentResponse"> & {
+    /**
+     * @generated from field: lefit.payment.v1.MembershipOrder order = 1;
+     */
+    order?: MembershipOrder;
+
+    /**
+     * @generated from field: string provider = 2;
+     */
+    provider: string;
+
+    /**
+     * @generated from field: string payment_reference = 3;
+     */
+    paymentReference: string;
+
+    /**
+     * @generated from field: string client_payload = 4;
+     */
+    clientPayload: string;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.InitiatePaymentResponse.
+ * Use `create(InitiatePaymentResponseSchema)` to create a new message.
+ */
+export const InitiatePaymentResponseSchema: GenMessage<InitiatePaymentResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 11);
+
+/**
+ * @generated from message lefit.payment.v1.SimulateMockPaymentRequest
+ */
+export type SimulateMockPaymentRequest =
+  Message<"lefit.payment.v1.SimulateMockPaymentRequest"> & {
+    /**
+     * @generated from field: string order_id = 1;
+     */
+    orderId: string;
+
+    /**
+     * @generated from field: lefit.payment.v1.PaymentOutcome outcome = 2;
+     */
+    outcome: PaymentOutcome;
+
+    /**
+     * @generated from field: string idempotency_key = 3;
+     */
+    idempotencyKey: string;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.SimulateMockPaymentRequest.
+ * Use `create(SimulateMockPaymentRequestSchema)` to create a new message.
+ */
+export const SimulateMockPaymentRequestSchema: GenMessage<SimulateMockPaymentRequest> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 12);
+
+/**
+ * @generated from message lefit.payment.v1.SimulateMockPaymentResponse
+ */
+export type SimulateMockPaymentResponse =
+  Message<"lefit.payment.v1.SimulateMockPaymentResponse"> & {
+    /**
+     * @generated from field: lefit.payment.v1.MembershipOrder order = 1;
+     */
+    order?: MembershipOrder;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.SimulateMockPaymentResponse.
+ * Use `create(SimulateMockPaymentResponseSchema)` to create a new message.
+ */
+export const SimulateMockPaymentResponseSchema: GenMessage<SimulateMockPaymentResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 13);
 
 /**
  * @generated from message lefit.payment.v1.CancelOrderRequest
@@ -332,7 +470,26 @@ export type CancelOrderRequest =
  */
 export const CancelOrderRequestSchema: GenMessage<CancelOrderRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 8);
+  messageDesc(file_lefit_payment_v1_payment, 14);
+
+/**
+ * @generated from message lefit.payment.v1.CancelOrderResponse
+ */
+export type CancelOrderResponse =
+  Message<"lefit.payment.v1.CancelOrderResponse"> & {
+    /**
+     * @generated from field: lefit.payment.v1.MembershipOrder order = 1;
+     */
+    order?: MembershipOrder;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.CancelOrderResponse.
+ * Use `create(CancelOrderResponseSchema)` to create a new message.
+ */
+export const CancelOrderResponseSchema: GenMessage<CancelOrderResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 15);
 
 /**
  * @generated from message lefit.payment.v1.RefundOrderRequest
@@ -343,6 +500,11 @@ export type RefundOrderRequest =
      * @generated from field: string order_id = 1;
      */
     orderId: string;
+
+    /**
+     * @generated from field: string idempotency_key = 2;
+     */
+    idempotencyKey: string;
   };
 
 /**
@@ -351,13 +513,42 @@ export type RefundOrderRequest =
  */
 export const RefundOrderRequestSchema: GenMessage<RefundOrderRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 9);
+  messageDesc(file_lefit_payment_v1_payment, 16);
+
+/**
+ * @generated from message lefit.payment.v1.RefundOrderResponse
+ */
+export type RefundOrderResponse =
+  Message<"lefit.payment.v1.RefundOrderResponse"> & {
+    /**
+     * @generated from field: lefit.payment.v1.MembershipOrder order = 1;
+     */
+    order?: MembershipOrder;
+  };
+
+/**
+ * Describes the message lefit.payment.v1.RefundOrderResponse.
+ * Use `create(RefundOrderResponseSchema)` to create a new message.
+ */
+export const RefundOrderResponseSchema: GenMessage<RefundOrderResponse> =
+  /*@__PURE__*/
+  messageDesc(file_lefit_payment_v1_payment, 17);
 
 /**
  * @generated from message lefit.payment.v1.ListMyOrdersRequest
  */
 export type ListMyOrdersRequest =
-  Message<"lefit.payment.v1.ListMyOrdersRequest"> & {};
+  Message<"lefit.payment.v1.ListMyOrdersRequest"> & {
+    /**
+     * @generated from field: int32 page_size = 1;
+     */
+    pageSize: number;
+
+    /**
+     * @generated from field: string page_token = 2;
+     */
+    pageToken: string;
+  };
 
 /**
  * Describes the message lefit.payment.v1.ListMyOrdersRequest.
@@ -365,7 +556,7 @@ export type ListMyOrdersRequest =
  */
 export const ListMyOrdersRequestSchema: GenMessage<ListMyOrdersRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 10);
+  messageDesc(file_lefit_payment_v1_payment, 18);
 
 /**
  * @generated from message lefit.payment.v1.ListMyOrdersResponse
@@ -376,6 +567,11 @@ export type ListMyOrdersResponse =
      * @generated from field: repeated lefit.payment.v1.MembershipOrder orders = 1;
      */
     orders: MembershipOrder[];
+
+    /**
+     * @generated from field: string next_page_token = 2;
+     */
+    nextPageToken: string;
   };
 
 /**
@@ -384,7 +580,7 @@ export type ListMyOrdersResponse =
  */
 export const ListMyOrdersResponseSchema: GenMessage<ListMyOrdersResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 11);
+  messageDesc(file_lefit_payment_v1_payment, 19);
 
 /**
  * @generated from message lefit.payment.v1.ListOrdersRequest
@@ -400,6 +596,16 @@ export type ListOrdersRequest =
      * @generated from field: lefit.payment.v1.OrderStatus status = 2;
      */
     status: OrderStatus;
+
+    /**
+     * @generated from field: int32 page_size = 3;
+     */
+    pageSize: number;
+
+    /**
+     * @generated from field: string page_token = 4;
+     */
+    pageToken: string;
   };
 
 /**
@@ -408,7 +614,7 @@ export type ListOrdersRequest =
  */
 export const ListOrdersRequestSchema: GenMessage<ListOrdersRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 12);
+  messageDesc(file_lefit_payment_v1_payment, 20);
 
 /**
  * @generated from message lefit.payment.v1.ListOrdersResponse
@@ -419,6 +625,11 @@ export type ListOrdersResponse =
      * @generated from field: repeated lefit.payment.v1.MembershipOrder orders = 1;
      */
     orders: MembershipOrder[];
+
+    /**
+     * @generated from field: string next_page_token = 2;
+     */
+    nextPageToken: string;
   };
 
 /**
@@ -427,7 +638,7 @@ export type ListOrdersResponse =
  */
 export const ListOrdersResponseSchema: GenMessage<ListOrdersResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 13);
+  messageDesc(file_lefit_payment_v1_payment, 21);
 
 /**
  * @generated from message lefit.payment.v1.MembershipCard
@@ -470,7 +681,7 @@ export type MembershipCard = Message<"lefit.payment.v1.MembershipCard"> & {
  */
 export const MembershipCardSchema: GenMessage<MembershipCard> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 14);
+  messageDesc(file_lefit_payment_v1_payment, 22);
 
 /**
  * @generated from message lefit.payment.v1.ListMyCardsRequest
@@ -484,7 +695,7 @@ export type ListMyCardsRequest =
  */
 export const ListMyCardsRequestSchema: GenMessage<ListMyCardsRequest> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 15);
+  messageDesc(file_lefit_payment_v1_payment, 23);
 
 /**
  * @generated from message lefit.payment.v1.ListMyCardsResponse
@@ -503,7 +714,7 @@ export type ListMyCardsResponse =
  */
 export const ListMyCardsResponseSchema: GenMessage<ListMyCardsResponse> =
   /*@__PURE__*/
-  messageDesc(file_lefit_payment_v1_payment, 16);
+  messageDesc(file_lefit_payment_v1_payment, 24);
 
 /**
  * @generated from enum lefit.payment.v1.OrderStatus
@@ -543,6 +754,33 @@ export const OrderStatusSchema: GenEnum<OrderStatus> =
   enumDesc(file_lefit_payment_v1_payment, 0);
 
 /**
+ * @generated from enum lefit.payment.v1.PaymentOutcome
+ */
+export enum PaymentOutcome {
+  /**
+   * @generated from enum value: PAYMENT_OUTCOME_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PAYMENT_OUTCOME_SUCCEEDED = 1;
+   */
+  SUCCEEDED = 1,
+
+  /**
+   * @generated from enum value: PAYMENT_OUTCOME_FAILED = 2;
+   */
+  FAILED = 2,
+}
+
+/**
+ * Describes the enum lefit.payment.v1.PaymentOutcome.
+ */
+export const PaymentOutcomeSchema: GenEnum<PaymentOutcome> =
+  /*@__PURE__*/
+  enumDesc(file_lefit_payment_v1_payment, 1);
+
+/**
  * @generated from enum lefit.payment.v1.CardStatus
  */
 export enum CardStatus {
@@ -572,7 +810,7 @@ export enum CardStatus {
  */
 export const CardStatusSchema: GenEnum<CardStatus> =
   /*@__PURE__*/
-  enumDesc(file_lefit_payment_v1_payment, 1);
+  enumDesc(file_lefit_payment_v1_payment, 2);
 
 /**
  * @generated from service lefit.payment.v1.PaymentService
@@ -592,7 +830,7 @@ export const PaymentService: GenService<{
   createProduct: {
     methodKind: "unary";
     input: typeof CreateProductRequestSchema;
-    output: typeof MembershipProductSchema;
+    output: typeof CreateProductResponseSchema;
   };
   /**
    * @generated from rpc lefit.payment.v1.PaymentService.UpdateProduct
@@ -600,7 +838,7 @@ export const PaymentService: GenService<{
   updateProduct: {
     methodKind: "unary";
     input: typeof UpdateProductRequestSchema;
-    output: typeof MembershipProductSchema;
+    output: typeof UpdateProductResponseSchema;
   };
   /**
    * @generated from rpc lefit.payment.v1.PaymentService.CreateOrder
@@ -608,15 +846,28 @@ export const PaymentService: GenService<{
   createOrder: {
     methodKind: "unary";
     input: typeof CreateOrderRequestSchema;
-    output: typeof MembershipOrderSchema;
+    output: typeof CreateOrderResponseSchema;
   };
   /**
-   * @generated from rpc lefit.payment.v1.PaymentService.PayOrder
+   * Creates a provider payment intent (e.g. WeChat Pay prepay or Mock intent).
+   * Real providers confirm payment strictly through the server webhook endpoint.
+   *
+   * @generated from rpc lefit.payment.v1.PaymentService.InitiatePayment
    */
-  payOrder: {
+  initiatePayment: {
     methodKind: "unary";
-    input: typeof PayOrderRequestSchema;
-    output: typeof MembershipOrderSchema;
+    input: typeof InitiatePaymentRequestSchema;
+    output: typeof InitiatePaymentResponseSchema;
+  };
+  /**
+   * Explicitly simulates a provider callback when the configured provider is Mock.
+   *
+   * @generated from rpc lefit.payment.v1.PaymentService.SimulateMockPayment
+   */
+  simulateMockPayment: {
+    methodKind: "unary";
+    input: typeof SimulateMockPaymentRequestSchema;
+    output: typeof SimulateMockPaymentResponseSchema;
   };
   /**
    * @generated from rpc lefit.payment.v1.PaymentService.CancelOrder
@@ -624,7 +875,7 @@ export const PaymentService: GenService<{
   cancelOrder: {
     methodKind: "unary";
     input: typeof CancelOrderRequestSchema;
-    output: typeof MembershipOrderSchema;
+    output: typeof CancelOrderResponseSchema;
   };
   /**
    * @generated from rpc lefit.payment.v1.PaymentService.RefundOrder
@@ -632,7 +883,7 @@ export const PaymentService: GenService<{
   refundOrder: {
     methodKind: "unary";
     input: typeof RefundOrderRequestSchema;
-    output: typeof MembershipOrderSchema;
+    output: typeof RefundOrderResponseSchema;
   };
   /**
    * @generated from rpc lefit.payment.v1.PaymentService.ListMyOrders

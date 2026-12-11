@@ -1,25 +1,15 @@
 import { createClient } from "@connectrpc/connect";
-import { createConnectTransport } from "@connectrpc/connect-web";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { AuthService } from "@app/api/base/auth/v1/auth_pb.ts";
 import type { Account, AuthApi, Session } from "./auth";
+import { createAuthorizedTransport } from "./transport";
 
 export class RemoteAuthApi implements AuthApi {
   private token: string | undefined;
   private readonly client;
 
   constructor(baseUrl: string) {
-    const transport = createConnectTransport({
-      baseUrl,
-      useBinaryFormat: false,
-      interceptors: [
-        (next) => (request) => {
-          if (this.token)
-            request.header.set("authorization", `Bearer ${this.token}`);
-          return next(request);
-        },
-      ],
-    });
+    const transport = createAuthorizedTransport(baseUrl, () => this.token);
     this.client = createClient(AuthService, transport);
   }
 
@@ -34,21 +24,26 @@ export class RemoteAuthApi implements AuthApi {
   }
 
   async signInWithPhone(phone: string, code: string): Promise<Session> {
-    return mapSession(await this.client.signInWithPhone({ phone, code }));
+    const response = await this.client.signInWithPhone({ phone, code });
+    return mapSession(response.session);
   }
 
   async signInWithPassword(email: string, password: string): Promise<Session> {
-    return mapSession(
-      await this.client.signInWithPassword({ email, password }),
-    );
+    const response = await this.client.signInWithPassword({ email, password });
+    return mapSession(response.session);
   }
 
   async getSession(): Promise<Session> {
-    return mapSession(await this.client.getSession({}));
+    const response = await this.client.getSession({});
+    return mapSession(response.session);
   }
 
   async updateProfile(displayName: string): Promise<Account> {
-    return mapAccount(await this.client.updateProfile({ displayName }));
+    const response = await this.client.updateProfile({ displayName });
+    if (!response.account) {
+      throw new Error("Server returned an incomplete account.");
+    }
+    return mapAccount(response.account);
   }
 
   async signOut() {
@@ -72,10 +67,11 @@ function mapAccount(
 }
 
 function mapSession(
-  session: import("@app/api/base/auth/v1/auth_pb.ts").Session,
+  session: import("@app/api/base/auth/v1/auth_pb.ts").Session | undefined,
 ): Session {
-  if (!session.account || !session.expiresAt)
+  if (!session?.account || !session.expiresAt) {
     throw new Error("Server returned an incomplete session.");
+  }
   return {
     token: session.token,
     expiresAt: timestampDate(session.expiresAt),

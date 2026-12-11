@@ -1,44 +1,73 @@
-let notificationSequence = 0;
+import {
+  InAppNotifications,
+  UnsupportedNotificationProvider,
+  type AppNotification,
+  type NotificationProvider,
+} from "@app/platform";
 
-export interface Notice {
-  id: string;
-  title: string;
-  body: string;
-  createdAt: Date;
-  read: boolean;
+export type Notice = AppNotification;
+
+export interface ChannelStatus {
+  name: string;
+  configured: boolean;
 }
 
 export class NotificationCenter {
-  private notices: Notice[] = [];
-  private readonly listeners = new Set<() => void>();
+  private readonly inApp: InAppNotifications;
+  private readonly channels: Map<string, NotificationProvider>;
 
-  get snapshot() {
-    return this.notices;
+  constructor(
+    inApp: InAppNotifications = new InAppNotifications(),
+    externalProviders: readonly NotificationProvider[] = [
+      new UnsupportedNotificationProvider("push"),
+      new UnsupportedNotificationProvider("email"),
+      new UnsupportedNotificationProvider("marketing-sms"),
+    ],
+  ) {
+    this.inApp = inApp;
+    this.channels = new Map<string, NotificationProvider>([
+      [inApp.name, inApp],
+      ...externalProviders.map(
+        (provider) => [provider.name, provider] as const,
+      ),
+    ]);
   }
 
-  subscribe = (listener: () => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  get snapshot(): readonly Notice[] {
+    return this.inApp.snapshot;
+  }
 
-  push(title: string, body: string) {
-    this.notices = [
-      {
-        id: `${Date.now()}-${++notificationSequence}`,
-        title,
-        body,
-        createdAt: new Date(),
-        read: false,
-      },
-      ...this.notices,
-    ].slice(0, 50);
-    this.listeners.forEach((listener) => listener());
+  subscribe = (listener: () => void) => this.inApp.subscribeChanges(listener);
+
+  push(title: string, body: string, recipientId = "local") {
+    void this.inApp.send(recipientId, title, body);
   }
 
   markAllRead() {
-    this.notices = this.notices.map((notice) => ({ ...notice, read: true }));
-    this.listeners.forEach((listener) => listener());
+    this.inApp.markAllRead();
+  }
+
+  listExternalChannels(): readonly ChannelStatus[] {
+    return Array.from(this.channels.values())
+      .filter((provider) => provider.name !== this.inApp.name)
+      .map((provider) => ({
+        name: provider.name,
+        configured: provider.configured,
+      }));
+  }
+
+  async sendVia(
+    channelName: string,
+    recipientId: string,
+    title: string,
+    body: string,
+  ): Promise<void> {
+    const provider = this.channels.get(channelName);
+    if (!provider) {
+      throw new Error(
+        `Notification channel "${channelName}" is not supported.`,
+      );
+    }
+    await provider.send(recipientId, title, body);
   }
 }

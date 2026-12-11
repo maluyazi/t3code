@@ -1,10 +1,21 @@
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import { errorMessage, type StoredFile } from "@app/core";
 import { useApp, useAuthState } from "./state";
 
 export function Profile() {
   const { auth, notices, t } = useApp();
   const state = useAuthState();
   const [name, setName] = useState(state.session?.account.displayName ?? "");
+
+  useEffect(() => {
+    setName(state.session?.account.displayName ?? "");
+  }, [state.session?.account.displayName]);
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -17,7 +28,7 @@ export function Profile() {
       <div className="section-heading">
         <div>
           <h2>{t("profile")}</h2>
-          <p>Your identity is shared across every signed-in surface.</p>
+          <p>{t("profileSubtitle")}</p>
         </div>
         <span className="badge success">ACTIVE</span>
       </div>
@@ -51,6 +62,8 @@ export function Notifications() {
     () => notices.snapshot,
     () => notices.snapshot,
   );
+  const channels = notices.listExternalChannels();
+
   return (
     <section className="card content-card">
       <div className="section-heading">
@@ -60,7 +73,7 @@ export function Notifications() {
             className="button ghost"
             onClick={() => notices.markAllRead()}
           >
-            Mark all read
+            {t("markAllRead")}
           </button>
         )}
       </div>
@@ -82,35 +95,135 @@ export function Notifications() {
           ))}
         </div>
       )}
+      <div className="settings-row">
+        <div>
+          <strong>{t("channelsTitle")}</strong>
+          <p>
+            {channels
+              .map(
+                (channel) =>
+                  `${channel.name}: ${channel.configured ? t("channelConfigured") : t("channelUnsupported")}`,
+              )
+              .join(" · ")}
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
 
 export function Files() {
-  const { t } = useApp();
-  const remote = Boolean(import.meta.env.VITE_API_URL);
+  const { files, notices, t } = useApp();
+  const [items, setItems] = useState<readonly StoredFile[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!files) return;
+    let active = true;
+    setBusy(true);
+    files
+      .listFiles()
+      .then((list) => {
+        if (active) setItems(list);
+      })
+      .catch((err) => {
+        if (active) setError(errorMessage(err));
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [files]);
+
+  async function onUpload(event: ChangeEvent<HTMLInputElement>) {
+    const selected = event.target.files?.[0];
+    event.target.value = "";
+    if (!selected || !files) return;
+    setBusy(true);
+    setError("");
+    try {
+      const bytes = new Uint8Array(await selected.arrayBuffer());
+      const key = `upload-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`;
+      const uploaded = await files.uploadFile(
+        selected.name,
+        selected.type || "application/octet-stream",
+        bytes,
+        key,
+      );
+      setItems((prev) => [uploaded, ...prev]);
+      notices.push(t("upload"), uploaded.name);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onDelete(id: string) {
+    if (!files) return;
+    setBusy(true);
+    setError("");
+    try {
+      await files.deleteFile(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="card content-card">
       <div className="section-heading">
         <div>
           <h2>{t("files")}</h2>
-          <p>Metadata and binary storage stay behind one provider boundary.</p>
+          <p>{t("filesSubtitle")}</p>
         </div>
-      </div>
-      <div className="empty-state">
-        ▱
-        <p>
-          {remote
-            ? "File APIs are ready through the configured storage provider."
-            : "File storage is unavailable with Mock Auth. Configure VITE_API_URL to enable the optional infra."}
-        </p>
-        {remote && (
-          <label className="button primary self-start">
+        {files && (
+          <label className="button primary">
             {t("upload")}
-            <input type="file" hidden />
+            <input type="file" hidden disabled={busy} onChange={onUpload} />
           </label>
         )}
       </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {!files ? (
+        <div className="empty-state">
+          ▱<p>{t("filesUnavailable")}</p>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="empty-state">
+          ▱<p>{t("noFiles")}</p>
+        </div>
+      ) : (
+        <div className="notice-list">
+          {items.map((item) => (
+            <article key={item.id} className="settings-row">
+              <div>
+                <strong>{item.name}</strong>
+                <p>
+                  {item.contentType} · {item.sizeBytes} bytes
+                </p>
+              </div>
+              <button
+                className="button ghost"
+                disabled={busy}
+                onClick={() => void onDelete(item.id)}
+              >
+                {t("delete")}
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -122,13 +235,13 @@ export function Settings() {
       <div className="section-heading">
         <div>
           <h2>{t("settings")}</h2>
-          <p>Preferences are local to this device.</p>
+          <p>{t("settingsSubtitle")}</p>
         </div>
       </div>
       <div className="settings-row">
         <div>
           <strong>{t("language")}</strong>
-          <p>Choose the interface language.</p>
+          <p>{t("languageSubtitle")}</p>
         </div>
         <select
           aria-label={t("language")}
@@ -147,7 +260,7 @@ export function Settings() {
       <div className="settings-row">
         <div>
           <strong>{t("theme")}</strong>
-          <p>System follows your operating system.</p>
+          <p>{t("themeSubtitle")}</p>
         </div>
         <select
           aria-label={t("theme")}

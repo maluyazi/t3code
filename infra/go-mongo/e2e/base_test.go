@@ -10,94 +10,89 @@ import (
 	"app/infra/go-mongo/gen/base/auth/v1/authv1connect"
 	filev1 "app/infra/go-mongo/gen/base/file/v1"
 	"app/infra/go-mongo/gen/base/file/v1/filev1connect"
-	"app/infra/go-mongo/internal/app"
-	"app/infra/go-mongo/internal/service"
-	"app/infra/go-mongo/internal/storage"
-	"app/infra/go-mongo/internal/store"
+	"app/infra/go-mongo/pkg/auth"
+	"app/infra/go-mongo/pkg/server"
+	"app/infra/go-mongo/pkg/storage"
+	"app/infra/go-mongo/pkg/store"
 	"connectrpc.com/connect"
 	"golang.org/x/crypto/bcrypt"
 )
 
-func TestBaseAPIEndToEnd(t *testing.T) {
+func TestBaseAuthAndFileEndToEnd(t *testing.T) {
 	ctx := context.Background()
 	database := store.NewMemory()
 	objects, err := storage.NewLocal(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer(app.NewHandler(database, objects, service.DevelopmentCodes{Code: "123456"}, []string{"*"}))
-	defer server.Close()
-	auth := authv1connect.NewAuthServiceClient(server.Client(), server.URL)
-	files := filev1connect.NewFileServiceClient(server.Client(), server.URL)
+	httpServer := httptest.NewServer(server.NewHandler(database, objects, auth.DevelopmentCodes{Code: "123456"}, []string{"http://localhost:5173", "app://local"}))
+	defer httpServer.Close()
 
-	if _, err := auth.SendPhoneCode(ctx, connect.NewRequest(&authv1.SendPhoneCodeRequest{Phone: "13800138000"})); err != nil {
+	authClient := authv1connect.NewAuthServiceClient(httpServer.Client(), httpServer.URL)
+	fileClient := filev1connect.NewFileServiceClient(httpServer.Client(), httpServer.URL)
+
+	if _, err := authClient.SendPhoneCode(ctx, connect.NewRequest(&authv1.SendPhoneCodeRequest{Phone: "13800138000"})); err != nil {
 		t.Fatal(err)
 	}
-	signIn, err := auth.SignInWithPhone(ctx, connect.NewRequest(&authv1.SignInWithPhoneRequest{Phone: "13800138000", Code: "123456"}))
+	signIn, err := authClient.SignInWithPhone(ctx, connect.NewRequest(&authv1.SignInWithPhoneRequest{Phone: "13800138000", Code: "123456"}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	token := signIn.Msg.Token
-	if signIn.Msg.Account.Id == "" || signIn.Msg.ExpiresAt.AsTime().Before(time.Now()) {
-		t.Fatal("incomplete session")
+	token := signIn.Msg.Session.Token
+
+	// Unauthenticated request must be rejected by the Connect Auth Interceptor.
+	if _, err := authClient.GetSession(ctx, connect.NewRequest(&authv1.GetSessionRequest{})); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("expected unauthenticated without token, got %v", err)
 	}
 
 	sessionRequest := connect.NewRequest(&authv1.GetSessionRequest{})
 	sessionRequest.Header().Set("authorization", "Bearer "+token)
-	session, err := auth.GetSession(ctx, sessionRequest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if session.Msg.Account.Phone != "13800138000" || session.Msg.Token != token {
-		t.Fatal("session did not round trip")
+	session, err := authClient.GetSession(ctx, sessionRequest)
+	if err != nil || session.Msg.Session.Account.Phone != "13800138000" {
+		t.Fatalf("unexpected session: %v, %#v", err, session)
 	}
 
-	profileRequest := connect.NewRequest(&authv1.UpdateProfileRequest{DisplayName: "端到端用户"})
-	profileRequest.Header().Set("authorization", "Bearer "+token)
-	profile, err := auth.UpdateProfile(ctx, profileRequest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if profile.Msg.DisplayName != "端到端用户" {
-		t.Fatal("profile was not saved")
+	updateRequest := connect.NewRequest(&authv1.UpdateProfileRequest{DisplayName: "Member One"})
+	updateRequest.Header().Set("authorization", "Bearer "+token)
+	updated, err := authClient.UpdateProfile(ctx, updateRequest)
+	if err != nil || updated.Msg.Account.DisplayName != "Member One" {
+		t.Fatalf("unexpected profile update: %v, %#v", err, updated)
 	}
 
 	upload := func() string {
 		request := connect.NewRequest(&filev1.UploadFileRequest{Name: "hello.txt", ContentType: "text/plain", Data: []byte("hello infra"), IdempotencyKey: "e2e-upload-0001"})
 		request.Header().Set("authorization", "Bearer "+token)
-		response, err := files.UploadFile(ctx, request)
+		response, err := fileClient.UploadFile(ctx, request)
 		if err != nil {
 			t.Fatal(err)
 		}
-		return response.Msg.Id
+		return response.Msg.File.Id
 	}
 	fileID := upload()
 	if second := upload(); second != fileID {
 		t.Fatalf("idempotent upload created %s and %s", fileID, second)
 	}
+
 	getRequest := connect.NewRequest(&filev1.GetFileRequest{Id: fileID})
 	getRequest.Header().Set("authorization", "Bearer "+token)
-	file, err := files.GetFile(ctx, getRequest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(file.Msg.Data) != "hello infra" {
-		t.Fatalf("unexpected file content %q", file.Msg.Data)
+	file, err := fileClient.GetFile(ctx, getRequest)
+	if err != nil || string(file.Msg.Data) != "hello infra" {
+		t.Fatalf("unexpected file: %v", err)
 	}
 
 	listRequest := connect.NewRequest(&filev1.ListFilesRequest{PageSize: 10})
 	listRequest.Header().Set("authorization", "Bearer "+token)
-	list, err := files.ListFiles(ctx, listRequest)
+	list, err := fileClient.ListFiles(ctx, listRequest)
 	if err != nil || len(list.Msg.Files) != 1 {
 		t.Fatalf("list files: %v, %#v", err, list)
 	}
 
 	signOutRequest := connect.NewRequest(&authv1.SignOutRequest{})
 	signOutRequest.Header().Set("authorization", "Bearer "+token)
-	if _, err := auth.SignOut(ctx, signOutRequest); err != nil {
+	if _, err := authClient.SignOut(ctx, signOutRequest); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := auth.GetSession(ctx, sessionRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
+	if _, err := authClient.GetSession(ctx, sessionRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
 		t.Fatalf("revoked session returned %v", err)
 	}
 }
@@ -113,14 +108,15 @@ func TestPasswordSignInEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	objects, _ := storage.NewLocal(t.TempDir())
-	server := httptest.NewServer(app.NewHandler(database, objects, service.DevelopmentCodes{Code: "123456"}, []string{"*"}))
-	defer server.Close()
-	client := authv1connect.NewAuthServiceClient(server.Client(), server.URL)
+	httpServer := httptest.NewServer(server.NewHandler(database, objects, auth.DevelopmentCodes{Code: "123456"}, []string{"*"}))
+	defer httpServer.Close()
+
+	client := authv1connect.NewAuthServiceClient(httpServer.Client(), httpServer.URL)
 	response, err := client.SignInWithPassword(ctx, connect.NewRequest(&authv1.SignInWithPasswordRequest{Email: "ADMIN@example.test", Password: "correct-horse-42"}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if response.Msg.Account.Roles[0] != "operations_admin" {
+	if response.Msg.Session.Account.Roles[0] != "operations_admin" {
 		t.Fatal("fixed role missing")
 	}
 }
