@@ -1,3 +1,5 @@
+let notificationSequence = 0;
+
 export interface Notice {
   id: string;
   title: string;
@@ -16,12 +18,20 @@ export class NotificationCenter {
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
+    return () => {
+      this.listeners.delete(listener);
+    };
   };
 
   push(title: string, body: string) {
     this.notices = [
-      { id: crypto.randomUUID(), title, body, createdAt: new Date(), read: false },
+      {
+        id: `${Date.now()}-${++notificationSequence}`,
+        title,
+        body,
+        createdAt: new Date(),
+        read: false,
+      },
       ...this.notices,
     ].slice(0, 50);
     this.listeners.forEach((listener) => listener());

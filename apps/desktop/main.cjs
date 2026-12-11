@@ -2,15 +2,21 @@ const { app, BrowserWindow, ipcMain, safeStorage, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 
-const storageFile = () => path.join(app.getPath("userData"), "secure-storage.json");
+if (process.env.APP_USER_DATA_DIR)
+  app.setPath("userData", process.env.APP_USER_DATA_DIR);
+
+const storageFile = () =>
+  path.join(app.getPath("userData"), "secure-storage.json");
 
 async function readSecrets() {
   try {
     const encrypted = JSON.parse(await fs.readFile(storageFile(), "utf8"));
-    return Object.fromEntries(Object.entries(encrypted).map(([key, value]) => [
-      key,
-      safeStorage.decryptString(Buffer.from(value, "base64")),
-    ]));
+    return Object.fromEntries(
+      Object.entries(encrypted).map(([key, value]) => [
+        key,
+        safeStorage.decryptString(Buffer.from(value, "base64")),
+      ]),
+    );
   } catch (error) {
     if (error.code === "ENOENT") return {};
     throw error;
@@ -18,16 +24,21 @@ async function readSecrets() {
 }
 
 async function writeSecrets(secrets) {
-  const encrypted = Object.fromEntries(Object.entries(secrets).map(([key, value]) => [
-    key,
-    safeStorage.encryptString(value).toString("base64"),
-  ]));
+  const encrypted = Object.fromEntries(
+    Object.entries(secrets).map(([key, value]) => [
+      key,
+      safeStorage.encryptString(value).toString("base64"),
+    ]),
+  );
   await fs.mkdir(path.dirname(storageFile()), { recursive: true });
   await fs.writeFile(storageFile(), JSON.stringify(encrypted), { mode: 0o600 });
 }
 
 function registerStorage() {
-  ipcMain.handle("storage:get", async (_event, key) => (await readSecrets())[key]);
+  ipcMain.handle(
+    "storage:get",
+    async (_event, key) => (await readSecrets())[key],
+  );
   ipcMain.handle("storage:set", async (_event, key, value) => {
     const secrets = await readSecrets();
     secrets[key] = value;
@@ -70,21 +81,27 @@ async function createWindow() {
   }
 }
 
-app.whenReady().then(async () => {
-  registerStorage();
-  await createWindow();
-  if (app.isPackaged && process.env.UPDATE_FEED_URL) {
-    const { autoUpdater } = await import("electron-updater");
-    autoUpdater.setFeedURL({ provider: "generic", url: process.env.UPDATE_FEED_URL });
-    void autoUpdater.checkForUpdatesAndNotify();
-  }
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) void createWindow();
+app
+  .whenReady()
+  .then(async () => {
+    registerStorage();
+    await createWindow();
+    if (app.isPackaged && process.env.UPDATE_FEED_URL) {
+      const { autoUpdater } = await import("electron-updater");
+      autoUpdater.setFeedURL({
+        provider: "generic",
+        url: process.env.UPDATE_FEED_URL,
+      });
+      void autoUpdater.checkForUpdatesAndNotify();
+    }
+    app.on("activate", () => {
+      if (BrowserWindow.getAllWindows().length === 0) void createWindow();
+    });
+  })
+  .catch((error) => {
+    console.error(error);
+    app.quit();
   });
-}).catch((error) => {
-  console.error(error);
-  app.quit();
-});
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();

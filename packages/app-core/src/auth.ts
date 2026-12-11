@@ -1,3 +1,5 @@
+import { ConnectError } from "@connectrpc/connect";
+
 export interface Account {
   id: string;
   displayName: string;
@@ -45,7 +47,9 @@ export class AuthController {
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
+    return () => {
+      this.listeners.delete(listener);
+    };
   };
 
   private update(state: AuthState) {
@@ -101,7 +105,10 @@ export class AuthController {
   async updateProfile(displayName: string) {
     const account = await this.api.updateProfile(displayName);
     if (this.state.session) {
-      this.update({ status: "authenticated", session: { ...this.state.session, account } });
+      this.update({
+        status: "authenticated",
+        session: { ...this.state.session, account },
+      });
     }
     return account;
   }
@@ -118,5 +125,6 @@ export class AuthController {
 }
 
 export function errorMessage(error: unknown) {
+  if (error instanceof ConnectError) return error.rawMessage;
   return error instanceof Error ? error.message : "Unexpected error";
 }

@@ -33,13 +33,24 @@ func (d DevelopmentCodes) Verify(_ context.Context, _ string, code string) bool 
 }
 
 type Auth struct {
-	Store store.Store
-	Codes CodeProvider
-	Now   func() time.Time
+	Store        store.Store
+	Codes        CodeProvider
+	Now          func() time.Time
+	defaultRoles []string
 }
 
-func NewAuth(store store.Store, codes CodeProvider) *Auth {
-	return &Auth{Store: store, Codes: codes, Now: time.Now}
+type AuthOption func(*Auth)
+
+func WithDefaultRoles(roles ...string) AuthOption {
+	return func(auth *Auth) { auth.defaultRoles = append([]string(nil), roles...) }
+}
+
+func NewAuth(store store.Store, codes CodeProvider, options ...AuthOption) *Auth {
+	auth := &Auth{Store: store, Codes: codes, Now: time.Now}
+	for _, option := range options {
+		option(auth)
+	}
+	return auth
 }
 
 func (s *Auth) SendPhoneCode(ctx context.Context, request *connect.Request[authv1.SendPhoneCodeRequest]) (*connect.Response[authv1.SendPhoneCodeResponse], error) {
@@ -60,7 +71,7 @@ func (s *Auth) SignInWithPhone(ctx context.Context, request *connect.Request[aut
 	}
 	account, err := s.Store.AccountByPhone(ctx, phone)
 	if errors.Is(err, store.ErrNotFound) {
-		account = store.Account{ID: newID(), DisplayName: "User " + phone[len(phone)-4:], Phone: phone, Roles: []string{}, CreatedAt: s.Now().UTC()}
+		account = store.Account{ID: newID(), DisplayName: "User " + phone[len(phone)-4:], Phone: phone, Roles: append([]string(nil), s.defaultRoles...), CreatedAt: s.Now().UTC()}
 		err = s.Store.InsertAccount(ctx, account)
 		if errors.Is(err, store.ErrConflict) {
 			account, err = s.Store.AccountByPhone(ctx, phone)
@@ -82,7 +93,7 @@ func (s *Auth) SignInWithPassword(ctx context.Context, request *connect.Request[
 }
 
 func (s *Auth) GetSession(ctx context.Context, request *connect.Request[authv1.GetSessionRequest]) (*connect.Response[authv1.Session], error) {
-	account, rawToken, tokenHash, err := authenticate(ctx, s.Store, request.Header(), s.Now())
+	account, rawToken, tokenHash, err := Authenticate(ctx, s.Store, request.Header(), s.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +105,7 @@ func (s *Auth) GetSession(ctx context.Context, request *connect.Request[authv1.G
 }
 
 func (s *Auth) UpdateProfile(ctx context.Context, request *connect.Request[authv1.UpdateProfileRequest]) (*connect.Response[authv1.Account], error) {
-	account, _, _, err := authenticate(ctx, s.Store, request.Header(), s.Now())
+	account, _, _, err := Authenticate(ctx, s.Store, request.Header(), s.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +121,7 @@ func (s *Auth) UpdateProfile(ctx context.Context, request *connect.Request[authv
 }
 
 func (s *Auth) SignOut(ctx context.Context, request *connect.Request[authv1.SignOutRequest]) (*connect.Response[authv1.SignOutResponse], error) {
-	_, _, tokenHash, err := authenticate(ctx, s.Store, request.Header(), s.Now())
+	_, _, tokenHash, err := Authenticate(ctx, s.Store, request.Header(), s.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +144,7 @@ func (s *Auth) createSession(ctx context.Context, account store.Account) (*conne
 	return connect.NewResponse(&authv1.Session{Token: token, ExpiresAt: timestamppb.New(expiresAt), Account: accountMessage(account)}), nil
 }
 
-func authenticate(ctx context.Context, database store.Store, header interface{ Get(string) string }, now time.Time) (store.Account, string, string, error) {
+func Authenticate(ctx context.Context, database store.Store, header interface{ Get(string) string }, now time.Time) (store.Account, string, string, error) {
 	const prefix = "Bearer "
 	value := header.Get("authorization")
 	if !strings.HasPrefix(value, prefix) {

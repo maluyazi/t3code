@@ -12,12 +12,36 @@ import (
 	"app/infra/go-mongo/internal/store"
 )
 
-func NewHandler(database store.Store, objects storage.Provider, codes service.CodeProvider, allowedOrigins []string) http.Handler {
+type Option func(*options)
+type options struct {
+	auth   *service.Auth
+	routes []func(*http.ServeMux)
+}
+
+func WithAuth(auth *service.Auth) Option {
+	return func(options *options) { options.auth = auth }
+}
+
+func WithRoutes(register func(*http.ServeMux)) Option {
+	return func(options *options) { options.routes = append(options.routes, register) }
+}
+
+func NewHandler(database store.Store, objects storage.Provider, codes service.CodeProvider, allowedOrigins []string, optionValues ...Option) http.Handler {
+	settings := options{}
+	for _, option := range optionValues {
+		option(&settings)
+	}
+	if settings.auth == nil {
+		settings.auth = service.NewAuth(database, codes)
+	}
 	mux := http.NewServeMux()
-	path, handler := authv1connect.NewAuthServiceHandler(service.NewAuth(database, codes))
+	path, handler := authv1connect.NewAuthServiceHandler(settings.auth)
 	mux.Handle(path, handler)
 	path, handler = filev1connect.NewFileServiceHandler(service.NewFiles(database, objects))
 	mux.Handle(path, handler)
+	for _, register := range settings.routes {
+		register(mux)
+	}
 	mux.HandleFunc("GET /health", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.Header().Set("content-type", "application/json")
 		_ = json.NewEncoder(writer).Encode(map[string]string{"status": "ok"})
