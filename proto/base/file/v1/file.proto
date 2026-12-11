@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package base.file.v1;
+
+option go_package = "app/infra/go-mongo/gen/base/file/v1;filev1";
+
+import "google/protobuf/timestamp.proto";
+
+// Binary content lives in StorageProvider; MongoDB stores only this metadata.
+service FileService {
+  rpc UploadFile(UploadFileRequest) returns (File);
+  rpc GetFile(GetFileRequest) returns (GetFileResponse);
+  rpc ListFiles(ListFilesRequest) returns (ListFilesResponse);
+  rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse);
+}
+
+message File {
+  string id = 1;
+  string name = 2;
+  string content_type = 3;
+  int64 size_bytes = 4;
+  string owner_id = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+message UploadFileRequest {
+  string name = 1;
+  string content_type = 2;
+  bytes data = 3;
+  // Required on writes so retries cannot create duplicate objects.
+  string idempotency_key = 4;
+}
+message GetFileRequest { string id = 1; }
+message GetFileResponse {
+  File file = 1;
+  bytes data = 2;
+}
+message ListFilesRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+message ListFilesResponse {
+  repeated File files = 1;
+  string next_page_token = 2;
+}
+message DeleteFileRequest { string id = 1; }
+message DeleteFileResponse {}

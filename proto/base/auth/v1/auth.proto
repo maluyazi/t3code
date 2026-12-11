@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package base.auth.v1;
+
+option go_package = "app/infra/go-mongo/gen/base/auth/v1;authv1";
+
+import "google/protobuf/timestamp.proto";
+
+// Account authentication and profile operations. All timestamps are UTC.
+service AuthService {
+  rpc SendPhoneCode(SendPhoneCodeRequest) returns (SendPhoneCodeResponse);
+  rpc SignInWithPhone(SignInWithPhoneRequest) returns (Session);
+  rpc SignInWithPassword(SignInWithPasswordRequest) returns (Session);
+  rpc GetSession(GetSessionRequest) returns (Session);
+  rpc UpdateProfile(UpdateProfileRequest) returns (Account);
+  rpc SignOut(SignOutRequest) returns (SignOutResponse);
+}
+
+message Account {
+  string id = 1;
+  string display_name = 2;
+  string phone = 3;
+  string email = 4;
+  repeated string roles = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message Session {
+  string token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  Account account = 3;
+}
+
+message SendPhoneCodeRequest { string phone = 1; }
+message SendPhoneCodeResponse { int32 expires_in_seconds = 1; }
+message SignInWithPhoneRequest {
+  string phone = 1;
+  string code = 2;
+}
+message SignInWithPasswordRequest {
+  string email = 1;
+  string password = 2;
+}
+message GetSessionRequest {}
+message UpdateProfileRequest { string display_name = 1; }
+message SignOutRequest {}
+message SignOutResponse {}

@@ -1,0 +1,13 @@
+version: v2
+inputs:
+  - directory: proto
+plugins:
+  - local: protoc-gen-go
+    out: infra/go-mongo/gen
+    opt: paths=source_relative
+  - local: protoc-gen-connect-go
+    out: infra/go-mongo/gen
+    opt: paths=source_relative
+  - local: protoc-gen-es
+    out: packages/api/src/gen
+    opt: target=ts
