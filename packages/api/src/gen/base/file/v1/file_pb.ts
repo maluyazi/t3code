@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file base/file/v1/file.proto.
  */
 export const file_base_file_v1_file: GenFile = /*@__PURE__*/
-  fileDesc("ChdiYXNlL2ZpbGUvdjEvZmlsZS5wcm90bxIMYmFzZS5maWxlLnYxIowBCgRGaWxlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAMSEAoIb3duZXJfaWQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXgoRVXBsb2FkRmlsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIUCgxjb250ZW50X3R5cGUYAiABKAkSDAoEZGF0YRgDIAEoDBIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiHAoOR2V0RmlsZVJlcXVlc3QSCgoCaWQYASABKAkiQQoPR2V0RmlsZVJlc3BvbnNlEiAKBGZpbGUYASABKAsyEi5iYXNlLmZpbGUudjEuRmlsZRIMCgRkYXRhGAIgASgMIjkKEExpc3RGaWxlc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiTwoRTGlzdEZpbGVzUmVzcG9uc2USIQoFZmlsZXMYASADKAsyEi5iYXNlLmZpbGUudjEuRmlsZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiHwoRRGVsZXRlRmlsZVJlcXVlc3QSCgoCaWQYASABKAkiFAoSRGVsZXRlRmlsZVJlc3BvbnNlMrcCCgtGaWxlU2VydmljZRJBCgpVcGxvYWRGaWxlEh8uYmFzZS5maWxlLnYxLlVwbG9hZEZpbGVSZXF1ZXN0GhIuYmFzZS5maWxlLnYxLkZpbGUSRgoHR2V0RmlsZRIcLmJhc2UuZmlsZS52MS5HZXRGaWxlUmVxdWVzdBodLmJhc2UuZmlsZS52MS5HZXRGaWxlUmVzcG9uc2USTAoJTGlzdEZpbGVzEh4uYmFzZS5maWxlLnYxLkxpc3RGaWxlc1JlcXVlc3QaHy5iYXNlLmZpbGUudjEuTGlzdEZpbGVzUmVzcG9uc2USTwoKRGVsZXRlRmlsZRIfLmJhc2UuZmlsZS52MS5EZWxldGVGaWxlUmVxdWVzdBogLmJhc2UuZmlsZS52MS5EZWxldGVGaWxlUmVzcG9uc2VCLFoqYXBwL2luZnJhL2dvLW1vbmdvL2dlbi9iYXNlL2ZpbGUvdjE7ZmlsZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChdiYXNlL2ZpbGUvdjEvZmlsZS5wcm90bxIMYmFzZS5maWxlLnYxIowBCgRGaWxlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAMSEAoIb3duZXJfaWQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXgoRVXBsb2FkRmlsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIUCgxjb250ZW50X3R5cGUYAiABKAkSDAoEZGF0YRgDIAEoDBIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiNgoSVXBsb2FkRmlsZVJlc3BvbnNlEiAKBGZpbGUYASABKAsyEi5iYXNlLmZpbGUudjEuRmlsZSIcCg5HZXRGaWxlUmVxdWVzdBIKCgJpZBgBIAEoCSJBCg9HZXRGaWxlUmVzcG9uc2USIAoEZmlsZRgBIAEoCzISLmJhc2UuZmlsZS52MS5GaWxlEgwKBGRhdGEYAiABKAwiOQoQTGlzdEZpbGVzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCSJPChFMaXN0RmlsZXNSZXNwb25zZRIhCgVmaWxlcxgBIAMoCzISLmJhc2UuZmlsZS52MS5GaWxlEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIfChFEZWxldGVGaWxlUmVxdWVzdBIKCgJpZBgBIAEoCSIUChJEZWxldGVGaWxlUmVzcG9uc2UyxQIKC0ZpbGVTZXJ2aWNlEk8KClVwbG9hZEZpbGUSHy5iYXNlLmZpbGUudjEuVXBsb2FkRmlsZVJlcXVlc3QaIC5iYXNlLmZpbGUudjEuVXBsb2FkRmlsZVJlc3BvbnNlEkYKB0dldEZpbGUSHC5iYXNlLmZpbGUudjEuR2V0RmlsZVJlcXVlc3QaHS5iYXNlLmZpbGUudjEuR2V0RmlsZVJlc3BvbnNlEkwKCUxpc3RGaWxlcxIeLmJhc2UuZmlsZS52MS5MaXN0RmlsZXNSZXF1ZXN0Gh8uYmFzZS5maWxlLnYxLkxpc3RGaWxlc1Jlc3BvbnNlEk8KCkRlbGV0ZUZpbGUSHy5iYXNlLmZpbGUudjEuRGVsZXRlRmlsZVJlcXVlc3QaIC5iYXNlLmZpbGUudjEuRGVsZXRlRmlsZVJlc3BvbnNlQixaKmFwcC9pbmZyYS9nby1tb25nby9nZW4vYmFzZS9maWxlL3YxO2ZpbGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message base.file.v1.File
@@ -91,6 +91,23 @@ export const UploadFileRequestSchema: GenMessage<UploadFileRequest> = /*@__PURE_
   messageDesc(file_base_file_v1_file, 1);
 
 /**
+ * @generated from message base.file.v1.UploadFileResponse
+ */
+export type UploadFileResponse = Message<"base.file.v1.UploadFileResponse"> & {
+  /**
+   * @generated from field: base.file.v1.File file = 1;
+   */
+  file?: File;
+};
+
+/**
+ * Describes the message base.file.v1.UploadFileResponse.
+ * Use `create(UploadFileResponseSchema)` to create a new message.
+ */
+export const UploadFileResponseSchema: GenMessage<UploadFileResponse> = /*@__PURE__*/
+  messageDesc(file_base_file_v1_file, 2);
+
+/**
  * @generated from message base.file.v1.GetFileRequest
  */
 export type GetFileRequest = Message<"base.file.v1.GetFileRequest"> & {
@@ -105,7 +122,7 @@ export type GetFileRequest = Message<"base.file.v1.GetFileRequest"> & {
  * Use `create(GetFileRequestSchema)` to create a new message.
  */
 export const GetFileRequestSchema: GenMessage<GetFileRequest> = /*@__PURE__*/
-  messageDesc(file_base_file_v1_file, 2);
+  messageDesc(file_base_file_v1_file, 3);
 
 /**
  * @generated from message base.file.v1.GetFileResponse
@@ -127,7 +144,7 @@ export type GetFileResponse = Message<"base.file.v1.GetFileResponse"> & {
  * Use `create(GetFileResponseSchema)` to create a new message.
  */
 export const GetFileResponseSchema: GenMessage<GetFileResponse> = /*@__PURE__*/
-  messageDesc(file_base_file_v1_file, 3);
+  messageDesc(file_base_file_v1_file, 4);
 
 /**
  * @generated from message base.file.v1.ListFilesRequest
@@ -149,7 +166,7 @@ export type ListFilesRequest = Message<"base.file.v1.ListFilesRequest"> & {
  * Use `create(ListFilesRequestSchema)` to create a new message.
  */
 export const ListFilesRequestSchema: GenMessage<ListFilesRequest> = /*@__PURE__*/
-  messageDesc(file_base_file_v1_file, 4);
+  messageDesc(file_base_file_v1_file, 5);
 
 /**
  * @generated from message base.file.v1.ListFilesResponse
@@ -171,7 +188,7 @@ export type ListFilesResponse = Message<"base.file.v1.ListFilesResponse"> & {
  * Use `create(ListFilesResponseSchema)` to create a new message.
  */
 export const ListFilesResponseSchema: GenMessage<ListFilesResponse> = /*@__PURE__*/
-  messageDesc(file_base_file_v1_file, 5);
+  messageDesc(file_base_file_v1_file, 6);
 
 /**
  * @generated from message base.file.v1.DeleteFileRequest
@@ -188,7 +205,7 @@ export type DeleteFileRequest = Message<"base.file.v1.DeleteFileRequest"> & {
  * Use `create(DeleteFileRequestSchema)` to create a new message.
  */
 export const DeleteFileRequestSchema: GenMessage<DeleteFileRequest> = /*@__PURE__*/
-  messageDesc(file_base_file_v1_file, 6);
+  messageDesc(file_base_file_v1_file, 7);
 
 /**
  * @generated from message base.file.v1.DeleteFileResponse
@@ -201,7 +218,7 @@ export type DeleteFileResponse = Message<"base.file.v1.DeleteFileResponse"> & {
  * Use `create(DeleteFileResponseSchema)` to create a new message.
  */
 export const DeleteFileResponseSchema: GenMessage<DeleteFileResponse> = /*@__PURE__*/
-  messageDesc(file_base_file_v1_file, 7);
+  messageDesc(file_base_file_v1_file, 8);
 
 /**
  * Binary content lives in StorageProvider; MongoDB stores only this metadata.
@@ -215,7 +232,7 @@ export const FileService: GenService<{
   uploadFile: {
     methodKind: "unary";
     input: typeof UploadFileRequestSchema;
-    output: typeof FileSchema;
+    output: typeof UploadFileResponseSchema;
   },
   /**
    * @generated from rpc base.file.v1.FileService.GetFile

@@ -54,10 +54,10 @@ const (
 // AuthServiceClient is a client for the base.auth.v1.AuthService service.
 type AuthServiceClient interface {
 	SendPhoneCode(context.Context, *connect.Request[v1.SendPhoneCodeRequest]) (*connect.Response[v1.SendPhoneCodeResponse], error)
-	SignInWithPhone(context.Context, *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.Session], error)
-	SignInWithPassword(context.Context, *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.Session], error)
-	GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.Session], error)
-	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.Account], error)
+	SignInWithPhone(context.Context, *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.SignInWithPhoneResponse], error)
+	SignInWithPassword(context.Context, *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.SignInWithPasswordResponse], error)
+	GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.GetSessionResponse], error)
+	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error)
 	SignOut(context.Context, *connect.Request[v1.SignOutRequest]) (*connect.Response[v1.SignOutResponse], error)
 }
 
@@ -78,25 +78,25 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(authServiceMethods.ByName("SendPhoneCode")),
 			connect.WithClientOptions(opts...),
 		),
-		signInWithPhone: connect.NewClient[v1.SignInWithPhoneRequest, v1.Session](
+		signInWithPhone: connect.NewClient[v1.SignInWithPhoneRequest, v1.SignInWithPhoneResponse](
 			httpClient,
 			baseURL+AuthServiceSignInWithPhoneProcedure,
 			connect.WithSchema(authServiceMethods.ByName("SignInWithPhone")),
 			connect.WithClientOptions(opts...),
 		),
-		signInWithPassword: connect.NewClient[v1.SignInWithPasswordRequest, v1.Session](
+		signInWithPassword: connect.NewClient[v1.SignInWithPasswordRequest, v1.SignInWithPasswordResponse](
 			httpClient,
 			baseURL+AuthServiceSignInWithPasswordProcedure,
 			connect.WithSchema(authServiceMethods.ByName("SignInWithPassword")),
 			connect.WithClientOptions(opts...),
 		),
-		getSession: connect.NewClient[v1.GetSessionRequest, v1.Session](
+		getSession: connect.NewClient[v1.GetSessionRequest, v1.GetSessionResponse](
 			httpClient,
 			baseURL+AuthServiceGetSessionProcedure,
 			connect.WithSchema(authServiceMethods.ByName("GetSession")),
 			connect.WithClientOptions(opts...),
 		),
-		updateProfile: connect.NewClient[v1.UpdateProfileRequest, v1.Account](
+		updateProfile: connect.NewClient[v1.UpdateProfileRequest, v1.UpdateProfileResponse](
 			httpClient,
 			baseURL+AuthServiceUpdateProfileProcedure,
 			connect.WithSchema(authServiceMethods.ByName("UpdateProfile")),
@@ -114,10 +114,10 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 // authServiceClient implements AuthServiceClient.
 type authServiceClient struct {
 	sendPhoneCode      *connect.Client[v1.SendPhoneCodeRequest, v1.SendPhoneCodeResponse]
-	signInWithPhone    *connect.Client[v1.SignInWithPhoneRequest, v1.Session]
-	signInWithPassword *connect.Client[v1.SignInWithPasswordRequest, v1.Session]
-	getSession         *connect.Client[v1.GetSessionRequest, v1.Session]
-	updateProfile      *connect.Client[v1.UpdateProfileRequest, v1.Account]
+	signInWithPhone    *connect.Client[v1.SignInWithPhoneRequest, v1.SignInWithPhoneResponse]
+	signInWithPassword *connect.Client[v1.SignInWithPasswordRequest, v1.SignInWithPasswordResponse]
+	getSession         *connect.Client[v1.GetSessionRequest, v1.GetSessionResponse]
+	updateProfile      *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
 	signOut            *connect.Client[v1.SignOutRequest, v1.SignOutResponse]
 }
 
@@ -127,22 +127,22 @@ func (c *authServiceClient) SendPhoneCode(ctx context.Context, req *connect.Requ
 }
 
 // SignInWithPhone calls base.auth.v1.AuthService.SignInWithPhone.
-func (c *authServiceClient) SignInWithPhone(ctx context.Context, req *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.Session], error) {
+func (c *authServiceClient) SignInWithPhone(ctx context.Context, req *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.SignInWithPhoneResponse], error) {
 	return c.signInWithPhone.CallUnary(ctx, req)
 }
 
 // SignInWithPassword calls base.auth.v1.AuthService.SignInWithPassword.
-func (c *authServiceClient) SignInWithPassword(ctx context.Context, req *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.Session], error) {
+func (c *authServiceClient) SignInWithPassword(ctx context.Context, req *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.SignInWithPasswordResponse], error) {
 	return c.signInWithPassword.CallUnary(ctx, req)
 }
 
 // GetSession calls base.auth.v1.AuthService.GetSession.
-func (c *authServiceClient) GetSession(ctx context.Context, req *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.Session], error) {
+func (c *authServiceClient) GetSession(ctx context.Context, req *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.GetSessionResponse], error) {
 	return c.getSession.CallUnary(ctx, req)
 }
 
 // UpdateProfile calls base.auth.v1.AuthService.UpdateProfile.
-func (c *authServiceClient) UpdateProfile(ctx context.Context, req *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.Account], error) {
+func (c *authServiceClient) UpdateProfile(ctx context.Context, req *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error) {
 	return c.updateProfile.CallUnary(ctx, req)
 }
 
@@ -154,10 +154,10 @@ func (c *authServiceClient) SignOut(ctx context.Context, req *connect.Request[v1
 // AuthServiceHandler is an implementation of the base.auth.v1.AuthService service.
 type AuthServiceHandler interface {
 	SendPhoneCode(context.Context, *connect.Request[v1.SendPhoneCodeRequest]) (*connect.Response[v1.SendPhoneCodeResponse], error)
-	SignInWithPhone(context.Context, *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.Session], error)
-	SignInWithPassword(context.Context, *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.Session], error)
-	GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.Session], error)
-	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.Account], error)
+	SignInWithPhone(context.Context, *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.SignInWithPhoneResponse], error)
+	SignInWithPassword(context.Context, *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.SignInWithPasswordResponse], error)
+	GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.GetSessionResponse], error)
+	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error)
 	SignOut(context.Context, *connect.Request[v1.SignOutRequest]) (*connect.Response[v1.SignOutResponse], error)
 }
 
@@ -231,19 +231,19 @@ func (UnimplementedAuthServiceHandler) SendPhoneCode(context.Context, *connect.R
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("base.auth.v1.AuthService.SendPhoneCode is not implemented"))
 }
 
-func (UnimplementedAuthServiceHandler) SignInWithPhone(context.Context, *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.Session], error) {
+func (UnimplementedAuthServiceHandler) SignInWithPhone(context.Context, *connect.Request[v1.SignInWithPhoneRequest]) (*connect.Response[v1.SignInWithPhoneResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("base.auth.v1.AuthService.SignInWithPhone is not implemented"))
 }
 
-func (UnimplementedAuthServiceHandler) SignInWithPassword(context.Context, *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.Session], error) {
+func (UnimplementedAuthServiceHandler) SignInWithPassword(context.Context, *connect.Request[v1.SignInWithPasswordRequest]) (*connect.Response[v1.SignInWithPasswordResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("base.auth.v1.AuthService.SignInWithPassword is not implemented"))
 }
 
-func (UnimplementedAuthServiceHandler) GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.Session], error) {
+func (UnimplementedAuthServiceHandler) GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.GetSessionResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("base.auth.v1.AuthService.GetSession is not implemented"))
 }
 
-func (UnimplementedAuthServiceHandler) UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.Account], error) {
+func (UnimplementedAuthServiceHandler) UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("base.auth.v1.AuthService.UpdateProfile is not implemented"))
 }
 

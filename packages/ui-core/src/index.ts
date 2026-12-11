@@ -30,8 +30,9 @@ export const radii = { sm: 6, md: 12, lg: 20, pill: 999 } as const;
 
 export type Locale = "zh-CN" | "en-US";
 export type ThemePreference = "light" | "dark" | "system";
+export type MessageCatalog = Record<Locale, Record<string, string>>;
 
-const messages = {
+export const baseMessages = {
   "zh-CN": {
     appName: "应用基础框架",
     welcome: "欢迎回来",
@@ -55,10 +56,22 @@ const messages = {
     system: "跟随系统",
     notifications: "通知",
     noNotifications: "暂无通知",
+    markAllRead: "全部已读",
     files: "文件",
     upload: "上传文件",
+    noFiles: "暂无文件",
+    delete: "删除",
     mockHint: "当前使用 Mock Auth，验证码为 123456。",
     loading: "加载中…",
+    profileSubtitle: "你的账号身份在所有已登录终端共享。",
+    settingsSubtitle: "偏好设置仅保存在当前设备。",
+    languageSubtitle: "选择界面显示语言。",
+    themeSubtitle: "跟随系统将自动适配操作系统外观。",
+    filesSubtitle: "文件元数据与二进制存储通过统一 Provider 边界访问。",
+    filesUnavailable: "当前未连接后端存储服务，配置 API 地址后即可上传文件。",
+    channelsTitle: "外部通知通道",
+    channelConfigured: "已配置",
+    channelUnsupported: "未配置（不支持）",
   },
   "en-US": {
     appName: "App Foundation",
@@ -83,15 +96,44 @@ const messages = {
     system: "System",
     notifications: "Notifications",
     noNotifications: "No notifications yet",
+    markAllRead: "Mark all read",
     files: "Files",
     upload: "Upload file",
+    noFiles: "No files yet",
+    delete: "Delete",
     mockHint: "Mock Auth is active. Use verification code 123456.",
     loading: "Loading…",
+    profileSubtitle: "Your identity is shared across every signed-in surface.",
+    settingsSubtitle: "Preferences are local to this device.",
+    languageSubtitle: "Choose the interface language.",
+    themeSubtitle: "System follows your operating system.",
+    filesSubtitle: "Metadata and binary storage stay behind one provider boundary.",
+    filesUnavailable: "File storage is unavailable without a configured API endpoint.",
+    channelsTitle: "External notification channels",
+    channelConfigured: "Configured",
+    channelUnsupported: "Not configured (unsupported)",
   },
-} as const;
+} as const satisfies MessageCatalog;
 
-export type MessageKey = keyof (typeof messages)["en-US"];
+export type BaseMessageKey = keyof (typeof baseMessages)["en-US"];
+export type MessageKey = BaseMessageKey;
 
-export function translate(locale: Locale, key: MessageKey): string {
-  return messages[locale][key];
+export function extendMessages<
+  const Base extends MessageCatalog,
+  const Extra extends MessageCatalog,
+>(base: Base, extra: Extra) {
+  return {
+    "zh-CN": { ...base["zh-CN"], ...extra["zh-CN"] },
+    "en-US": { ...base["en-US"], ...extra["en-US"] },
+  } as {
+    "zh-CN": Omit<Base["zh-CN"], keyof Extra["zh-CN"]> & Extra["zh-CN"];
+    "en-US": Omit<Base["en-US"], keyof Extra["en-US"]> & Extra["en-US"];
+  };
 }
+
+export function createTranslator<T extends MessageCatalog>(catalog: T) {
+  return (locale: Locale, key: keyof T["en-US"] & string): string =>
+    catalog[locale][key] ?? catalog["en-US"][key] ?? key;
+}
+
+export const translate = createTranslator(baseMessages);

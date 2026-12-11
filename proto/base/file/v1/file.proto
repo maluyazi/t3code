@@ -8,7 +8,7 @@ import "google/protobuf/timestamp.proto";
 
 // Binary content lives in StorageProvider; MongoDB stores only this metadata.
 service FileService {
-  rpc UploadFile(UploadFileRequest) returns (File);
+  rpc UploadFile(UploadFileRequest) returns (UploadFileResponse);
   rpc GetFile(GetFileRequest) returns (GetFileResponse);
   rpc ListFiles(ListFilesRequest) returns (ListFilesResponse);
   rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse);
@@ -22,6 +22,7 @@ message File {
   string owner_id = 5;
   google.protobuf.Timestamp created_at = 6;
 }
+
 message UploadFileRequest {
   string name = 1;
   string content_type = 2;
@@ -29,11 +30,18 @@ message UploadFileRequest {
   // Required on writes so retries cannot create duplicate objects.
   string idempotency_key = 4;
 }
-message GetFileRequest { string id = 1; }
+message UploadFileResponse {
+  File file = 1;
+}
+
+message GetFileRequest {
+  string id = 1;
+}
 message GetFileResponse {
   File file = 1;
   bytes data = 2;
 }
+
 message ListFilesRequest {
   int32 page_size = 1;
   string page_token = 2;
@@ -42,5 +50,8 @@ message ListFilesResponse {
   repeated File files = 1;
   string next_page_token = 2;
 }
-message DeleteFileRequest { string id = 1; }
+
+message DeleteFileRequest {
+  string id = 1;
+}
 message DeleteFileResponse {}

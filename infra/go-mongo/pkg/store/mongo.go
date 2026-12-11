@@ -18,6 +18,8 @@ type Mongo struct {
 
 func NewMongo(db *mongo.Database) *Mongo { return &Mongo{db: db} }
 
+func (m *Mongo) Database() *mongo.Database { return m.db }
+
 func (m *Mongo) EnsureIndexes(ctx context.Context) error {
 	indexes := []struct {
 		collection string

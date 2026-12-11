@@ -9,10 +9,10 @@ import "google/protobuf/timestamp.proto";
 // Account authentication and profile operations. All timestamps are UTC.
 service AuthService {
   rpc SendPhoneCode(SendPhoneCodeRequest) returns (SendPhoneCodeResponse);
-  rpc SignInWithPhone(SignInWithPhoneRequest) returns (Session);
-  rpc SignInWithPassword(SignInWithPasswordRequest) returns (Session);
-  rpc GetSession(GetSessionRequest) returns (Session);
-  rpc UpdateProfile(UpdateProfileRequest) returns (Account);
+  rpc SignInWithPhone(SignInWithPhoneRequest) returns (SignInWithPhoneResponse);
+  rpc SignInWithPassword(SignInWithPasswordRequest) returns (SignInWithPasswordResponse);
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse);
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
   rpc SignOut(SignOutRequest) returns (SignOutResponse);
 }
 
@@ -31,17 +31,40 @@ message Session {
   Account account = 3;
 }
 
-message SendPhoneCodeRequest { string phone = 1; }
-message SendPhoneCodeResponse { int32 expires_in_seconds = 1; }
+message SendPhoneCodeRequest {
+  string phone = 1;
+}
+message SendPhoneCodeResponse {
+  int32 expires_in_seconds = 1;
+}
+
 message SignInWithPhoneRequest {
   string phone = 1;
   string code = 2;
 }
+message SignInWithPhoneResponse {
+  Session session = 1;
+}
+
 message SignInWithPasswordRequest {
   string email = 1;
   string password = 2;
 }
+message SignInWithPasswordResponse {
+  Session session = 1;
+}
+
 message GetSessionRequest {}
-message UpdateProfileRequest { string display_name = 1; }
+message GetSessionResponse {
+  Session session = 1;
+}
+
+message UpdateProfileRequest {
+  string display_name = 1;
+}
+message UpdateProfileResponse {
+  Account account = 1;
+}
+
 message SignOutRequest {}
 message SignOutResponse {}

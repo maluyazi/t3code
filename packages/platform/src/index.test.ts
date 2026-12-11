@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { InAppNotifications, MemorySecureStorage } from "./index";
+import {
+  InAppNotifications,
+  MemorySecureStorage,
+  UnsupportedNotificationProvider,
+} from "./index";
 
 describe("platform contracts", () => {
   it("stores and removes secrets", async () => {
@@ -10,11 +14,30 @@ describe("platform contracts", () => {
     expect(await storage.get("session")).toBeUndefined();
   });
 
-  it("delivers explicit in-app notifications", async () => {
+  it("delivers and tracks in-app notifications", async () => {
     const provider = new InAppNotifications();
     let title = "";
-    provider.subscribe((notice) => { title = notice.title; });
+    let changes = 0;
+    provider.subscribe((notice) => {
+      title = notice.title;
+    });
+    provider.subscribeChanges(() => {
+      changes += 1;
+    });
     await provider.send("account", "Saved", "Your profile was saved.");
     expect(title).toBe("Saved");
+    expect(provider.snapshot).toHaveLength(1);
+    expect(provider.snapshot[0]?.read).toBe(false);
+    provider.markAllRead();
+    expect(provider.snapshot[0]?.read).toBe(true);
+    expect(changes).toBe(2);
+  });
+
+  it("explicitly reports unconfigured external notification providers", async () => {
+    const sms = new UnsupportedNotificationProvider("marketing-sms");
+    expect(sms.configured).toBe(false);
+    await expect(sms.send("account", "Hi", "Body")).rejects.toThrow(
+      'Notification provider "marketing-sms" is not configured.',
+    );
   });
 });

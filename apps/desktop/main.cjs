@@ -1,6 +1,23 @@
-const { app, BrowserWindow, ipcMain, safeStorage, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, net, protocol, safeStorage, shell } =
+  require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
+const { pathToFileURL } = require("node:url");
+
+const APP_SCHEME = "app";
+const APP_ORIGIN = `${APP_SCHEME}://local`;
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: APP_SCHEME,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+    },
+  },
+]);
 
 if (process.env.APP_USER_DATA_DIR)
   app.setPath("userData", process.env.APP_USER_DATA_DIR);
@@ -51,6 +68,22 @@ function registerStorage() {
   });
 }
 
+function registerBundledProtocol() {
+  const webRoot = app.isPackaged
+    ? path.join(process.resourcesPath ?? "", "web")
+    : path.resolve(__dirname, "../web/dist");
+
+  protocol.handle(APP_SCHEME, (request) => {
+    const url = new URL(request.url);
+    const pathname = url.pathname === "/" ? "/index.html" : url.pathname;
+    const candidate = path.resolve(webRoot, `.${pathname}`);
+    const safePath = candidate.startsWith(webRoot)
+      ? candidate
+      : path.join(webRoot, "index.html");
+    return net.fetch(pathToFileURL(safePath).toString());
+  });
+}
+
 async function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
@@ -75,9 +108,7 @@ async function createWindow() {
   if (process.env.WEB_URL) {
     await window.loadURL(process.env.WEB_URL);
   } else {
-    const bundled = path.join(process.resourcesPath ?? "", "web", "index.html");
-    const development = path.join(__dirname, "../web/dist/index.html");
-    await window.loadFile(app.isPackaged ? bundled : development);
+    await window.loadURL(`${APP_ORIGIN}/`);
   }
 }
 
@@ -85,6 +116,7 @@ app
   .whenReady()
   .then(async () => {
     registerStorage();
+    registerBundledProtocol();
     await createWindow();
     if (app.isPackaged && process.env.UPDATE_FEED_URL) {
       const { autoUpdater } = await import("electron-updater");

@@ -34,39 +34,79 @@ export class BrowserSessionStorage implements SecureStorage {
   }
 }
 
-export interface NotificationProvider {
-  readonly name: string;
-  send(recipientId: string, title: string, body: string): Promise<void>;
-}
-
-export class InAppNotifications implements NotificationProvider {
-  readonly name = "in-app";
-  private sequence = 0;
-  private readonly listeners = new Set<(notice: AppNotification) => void>();
-
-  async send(recipientId: string, title: string, body: string) {
-    const notice = {
-      id: `${Date.now()}-${++this.sequence}`,
-      recipientId,
-      title,
-      body,
-      read: false,
-    };
-    this.listeners.forEach((listener) => listener(notice));
-  }
-
-  subscribe(listener: (notice: AppNotification) => void) {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-}
-
 export interface AppNotification {
   id: string;
   recipientId: string;
   title: string;
   body: string;
+  createdAt: Date;
   read: boolean;
+}
+
+export interface NotificationProvider {
+  readonly name: string;
+  readonly configured: boolean;
+  send(recipientId: string, title: string, body: string): Promise<void>;
+}
+
+export class UnsupportedNotificationProvider implements NotificationProvider {
+  readonly configured = false;
+
+  constructor(readonly name: string) {}
+
+  async send(
+    _recipientId: string,
+    _title: string,
+    _body: string,
+  ): Promise<void> {
+    throw new Error(`Notification provider "${this.name}" is not configured.`);
+  }
+}
+
+export class InAppNotifications implements NotificationProvider {
+  readonly name = "in-app";
+  readonly configured = true;
+  private sequence = 0;
+  private notices: AppNotification[] = [];
+  private readonly noticeListeners = new Set<(notice: AppNotification) => void>();
+  private readonly changeListeners = new Set<() => void>();
+
+  get snapshot(): readonly AppNotification[] {
+    return this.notices;
+  }
+
+  async send(recipientId: string, title: string, body: string) {
+    const notice: AppNotification = {
+      id: `${Date.now()}-${++this.sequence}`,
+      recipientId,
+      title,
+      body,
+      createdAt: new Date(),
+      read: false,
+    };
+    this.notices = [notice, ...this.notices].slice(0, 50);
+    this.noticeListeners.forEach((listener) => listener(notice));
+    this.changeListeners.forEach((listener) => listener());
+  }
+
+  markAllRead() {
+    this.notices = this.notices.map((notice) => ({ ...notice, read: true }));
+    this.changeListeners.forEach((listener) => listener());
+  }
+
+  subscribe(listener: (notice: AppNotification) => void) {
+    this.noticeListeners.add(listener);
+    return () => {
+      this.noticeListeners.delete(listener);
+    };
+  }
+
+  subscribeChanges(listener: () => void) {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
 }
 
 export interface Camera {
@@ -74,7 +114,10 @@ export interface Camera {
 }
 
 export interface PlatformCapabilities {
-  storage: SecureStorage;
-  notifications: NotificationProvider;
-  camera?: Camera;
+  readonly platform: "web" | "desktop" | "mobile";
+  readonly apiUrl?: string;
+  readonly storage: SecureStorage;
+  readonly notifications: InAppNotifications;
+  readonly externalNotificationProviders?: readonly NotificationProvider[];
+  readonly camera?: Camera;
 }

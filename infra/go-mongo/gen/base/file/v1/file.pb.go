@@ -175,6 +175,50 @@ func (x *UploadFileRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+type UploadFileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	File          *File                  `protobuf:"bytes,1,opt,name=file,proto3" json:"file,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadFileResponse) Reset() {
+	*x = UploadFileResponse{}
+	mi := &file_base_file_v1_file_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadFileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadFileResponse) ProtoMessage() {}
+
+func (x *UploadFileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_base_file_v1_file_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadFileResponse.ProtoReflect.Descriptor instead.
+func (*UploadFileResponse) Descriptor() ([]byte, []int) {
+	return file_base_file_v1_file_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *UploadFileResponse) GetFile() *File {
+	if x != nil {
+		return x.File
+	}
+	return nil
+}
+
 type GetFileRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -184,7 +228,7 @@ type GetFileRequest struct {
 
 func (x *GetFileRequest) Reset() {
 	*x = GetFileRequest{}
-	mi := &file_base_file_v1_file_proto_msgTypes[2]
+	mi := &file_base_file_v1_file_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -196,7 +240,7 @@ func (x *GetFileRequest) String() string {
 func (*GetFileRequest) ProtoMessage() {}
 
 func (x *GetFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_base_file_v1_file_proto_msgTypes[2]
+	mi := &file_base_file_v1_file_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -209,7 +253,7 @@ func (x *GetFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFileRequest.ProtoReflect.Descriptor instead.
 func (*GetFileRequest) Descriptor() ([]byte, []int) {
-	return file_base_file_v1_file_proto_rawDescGZIP(), []int{2}
+	return file_base_file_v1_file_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetFileRequest) GetId() string {
@@ -229,7 +273,7 @@ type GetFileResponse struct {
 
 func (x *GetFileResponse) Reset() {
 	*x = GetFileResponse{}
-	mi := &file_base_file_v1_file_proto_msgTypes[3]
+	mi := &file_base_file_v1_file_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -241,7 +285,7 @@ func (x *GetFileResponse) String() string {
 func (*GetFileResponse) ProtoMessage() {}
 
 func (x *GetFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_base_file_v1_file_proto_msgTypes[3]
+	mi := &file_base_file_v1_file_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -254,7 +298,7 @@ func (x *GetFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFileResponse.ProtoReflect.Descriptor instead.
 func (*GetFileResponse) Descriptor() ([]byte, []int) {
-	return file_base_file_v1_file_proto_rawDescGZIP(), []int{3}
+	return file_base_file_v1_file_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetFileResponse) GetFile() *File {
@@ -281,7 +325,7 @@ type ListFilesRequest struct {
 
 func (x *ListFilesRequest) Reset() {
 	*x = ListFilesRequest{}
-	mi := &file_base_file_v1_file_proto_msgTypes[4]
+	mi := &file_base_file_v1_file_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -293,7 +337,7 @@ func (x *ListFilesRequest) String() string {
 func (*ListFilesRequest) ProtoMessage() {}
 
 func (x *ListFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_base_file_v1_file_proto_msgTypes[4]
+	mi := &file_base_file_v1_file_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -306,7 +350,7 @@ func (x *ListFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFilesRequest.ProtoReflect.Descriptor instead.
 func (*ListFilesRequest) Descriptor() ([]byte, []int) {
-	return file_base_file_v1_file_proto_rawDescGZIP(), []int{4}
+	return file_base_file_v1_file_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListFilesRequest) GetPageSize() int32 {
@@ -333,7 +377,7 @@ type ListFilesResponse struct {
 
 func (x *ListFilesResponse) Reset() {
 	*x = ListFilesResponse{}
-	mi := &file_base_file_v1_file_proto_msgTypes[5]
+	mi := &file_base_file_v1_file_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -345,7 +389,7 @@ func (x *ListFilesResponse) String() string {
 func (*ListFilesResponse) ProtoMessage() {}
 
 func (x *ListFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_base_file_v1_file_proto_msgTypes[5]
+	mi := &file_base_file_v1_file_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -358,7 +402,7 @@ func (x *ListFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFilesResponse.ProtoReflect.Descriptor instead.
 func (*ListFilesResponse) Descriptor() ([]byte, []int) {
-	return file_base_file_v1_file_proto_rawDescGZIP(), []int{5}
+	return file_base_file_v1_file_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListFilesResponse) GetFiles() []*File {
@@ -384,7 +428,7 @@ type DeleteFileRequest struct {
 
 func (x *DeleteFileRequest) Reset() {
 	*x = DeleteFileRequest{}
-	mi := &file_base_file_v1_file_proto_msgTypes[6]
+	mi := &file_base_file_v1_file_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -396,7 +440,7 @@ func (x *DeleteFileRequest) String() string {
 func (*DeleteFileRequest) ProtoMessage() {}
 
 func (x *DeleteFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_base_file_v1_file_proto_msgTypes[6]
+	mi := &file_base_file_v1_file_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -409,7 +453,7 @@ func (x *DeleteFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteFileRequest.ProtoReflect.Descriptor instead.
 func (*DeleteFileRequest) Descriptor() ([]byte, []int) {
-	return file_base_file_v1_file_proto_rawDescGZIP(), []int{6}
+	return file_base_file_v1_file_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteFileRequest) GetId() string {
@@ -427,7 +471,7 @@ type DeleteFileResponse struct {
 
 func (x *DeleteFileResponse) Reset() {
 	*x = DeleteFileResponse{}
-	mi := &file_base_file_v1_file_proto_msgTypes[7]
+	mi := &file_base_file_v1_file_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -439,7 +483,7 @@ func (x *DeleteFileResponse) String() string {
 func (*DeleteFileResponse) ProtoMessage() {}
 
 func (x *DeleteFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_base_file_v1_file_proto_msgTypes[7]
+	mi := &file_base_file_v1_file_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -452,7 +496,7 @@ func (x *DeleteFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteFileResponse.ProtoReflect.Descriptor instead.
 func (*DeleteFileResponse) Descriptor() ([]byte, []int) {
-	return file_base_file_v1_file_proto_rawDescGZIP(), []int{7}
+	return file_base_file_v1_file_proto_rawDescGZIP(), []int{8}
 }
 
 var File_base_file_v1_file_proto protoreflect.FileDescriptor
@@ -473,7 +517,9 @@ const file_base_file_v1_file_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x12\n" +
 	"\x04data\x18\x03 \x01(\fR\x04data\x12'\n" +
-	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\" \n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"<\n" +
+	"\x12UploadFileResponse\x12&\n" +
+	"\x04file\x18\x01 \x01(\v2\x12.base.file.v1.FileR\x04file\" \n" +
 	"\x0eGetFileRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"M\n" +
 	"\x0fGetFileResponse\x12&\n" +
@@ -488,10 +534,10 @@ const file_base_file_v1_file_proto_rawDesc = "" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"#\n" +
 	"\x11DeleteFileRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x14\n" +
-	"\x12DeleteFileResponse2\xb7\x02\n" +
-	"\vFileService\x12A\n" +
+	"\x12DeleteFileResponse2\xc5\x02\n" +
+	"\vFileService\x12O\n" +
 	"\n" +
-	"UploadFile\x12\x1f.base.file.v1.UploadFileRequest\x1a\x12.base.file.v1.File\x12F\n" +
+	"UploadFile\x12\x1f.base.file.v1.UploadFileRequest\x1a .base.file.v1.UploadFileResponse\x12F\n" +
 	"\aGetFile\x12\x1c.base.file.v1.GetFileRequest\x1a\x1d.base.file.v1.GetFileResponse\x12L\n" +
 	"\tListFiles\x12\x1e.base.file.v1.ListFilesRequest\x1a\x1f.base.file.v1.ListFilesResponse\x12O\n" +
 	"\n" +
@@ -509,35 +555,37 @@ func file_base_file_v1_file_proto_rawDescGZIP() []byte {
 	return file_base_file_v1_file_proto_rawDescData
 }
 
-var file_base_file_v1_file_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_base_file_v1_file_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_base_file_v1_file_proto_goTypes = []any{
 	(*File)(nil),                  // 0: base.file.v1.File
 	(*UploadFileRequest)(nil),     // 1: base.file.v1.UploadFileRequest
-	(*GetFileRequest)(nil),        // 2: base.file.v1.GetFileRequest
-	(*GetFileResponse)(nil),       // 3: base.file.v1.GetFileResponse
-	(*ListFilesRequest)(nil),      // 4: base.file.v1.ListFilesRequest
-	(*ListFilesResponse)(nil),     // 5: base.file.v1.ListFilesResponse
-	(*DeleteFileRequest)(nil),     // 6: base.file.v1.DeleteFileRequest
-	(*DeleteFileResponse)(nil),    // 7: base.file.v1.DeleteFileResponse
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*UploadFileResponse)(nil),    // 2: base.file.v1.UploadFileResponse
+	(*GetFileRequest)(nil),        // 3: base.file.v1.GetFileRequest
+	(*GetFileResponse)(nil),       // 4: base.file.v1.GetFileResponse
+	(*ListFilesRequest)(nil),      // 5: base.file.v1.ListFilesRequest
+	(*ListFilesResponse)(nil),     // 6: base.file.v1.ListFilesResponse
+	(*DeleteFileRequest)(nil),     // 7: base.file.v1.DeleteFileRequest
+	(*DeleteFileResponse)(nil),    // 8: base.file.v1.DeleteFileResponse
+	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
 }
 var file_base_file_v1_file_proto_depIdxs = []int32{
-	8, // 0: base.file.v1.File.created_at:type_name -> google.protobuf.Timestamp
-	0, // 1: base.file.v1.GetFileResponse.file:type_name -> base.file.v1.File
-	0, // 2: base.file.v1.ListFilesResponse.files:type_name -> base.file.v1.File
-	1, // 3: base.file.v1.FileService.UploadFile:input_type -> base.file.v1.UploadFileRequest
-	2, // 4: base.file.v1.FileService.GetFile:input_type -> base.file.v1.GetFileRequest
-	4, // 5: base.file.v1.FileService.ListFiles:input_type -> base.file.v1.ListFilesRequest
-	6, // 6: base.file.v1.FileService.DeleteFile:input_type -> base.file.v1.DeleteFileRequest
-	0, // 7: base.file.v1.FileService.UploadFile:output_type -> base.file.v1.File
-	3, // 8: base.file.v1.FileService.GetFile:output_type -> base.file.v1.GetFileResponse
-	5, // 9: base.file.v1.FileService.ListFiles:output_type -> base.file.v1.ListFilesResponse
-	7, // 10: base.file.v1.FileService.DeleteFile:output_type -> base.file.v1.DeleteFileResponse
-	7, // [7:11] is the sub-list for method output_type
-	3, // [3:7] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	9, // 0: base.file.v1.File.created_at:type_name -> google.protobuf.Timestamp
+	0, // 1: base.file.v1.UploadFileResponse.file:type_name -> base.file.v1.File
+	0, // 2: base.file.v1.GetFileResponse.file:type_name -> base.file.v1.File
+	0, // 3: base.file.v1.ListFilesResponse.files:type_name -> base.file.v1.File
+	1, // 4: base.file.v1.FileService.UploadFile:input_type -> base.file.v1.UploadFileRequest
+	3, // 5: base.file.v1.FileService.GetFile:input_type -> base.file.v1.GetFileRequest
+	5, // 6: base.file.v1.FileService.ListFiles:input_type -> base.file.v1.ListFilesRequest
+	7, // 7: base.file.v1.FileService.DeleteFile:input_type -> base.file.v1.DeleteFileRequest
+	2, // 8: base.file.v1.FileService.UploadFile:output_type -> base.file.v1.UploadFileResponse
+	4, // 9: base.file.v1.FileService.GetFile:output_type -> base.file.v1.GetFileResponse
+	6, // 10: base.file.v1.FileService.ListFiles:output_type -> base.file.v1.ListFilesResponse
+	8, // 11: base.file.v1.FileService.DeleteFile:output_type -> base.file.v1.DeleteFileResponse
+	8, // [8:12] is the sub-list for method output_type
+	4, // [4:8] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_base_file_v1_file_proto_init() }
@@ -551,7 +599,7 @@ func file_base_file_v1_file_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_base_file_v1_file_proto_rawDesc), len(file_base_file_v1_file_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
