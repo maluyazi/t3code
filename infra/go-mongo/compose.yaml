@@ -29,6 +29,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.test}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-this-password}
       ADMIN_ROLES: operations_admin
+      ACCESS_SIGNING_SECRET: ${ACCESS_SIGNING_SECRET:-local-development-signing-key-32bytes}
     volumes:
       - object-data:/data/objects
 volumes:

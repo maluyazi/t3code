@@ -1,14 +1,17 @@
 {
   "expo": {
-    "name": "App Foundation",
-    "slug": "app-foundation",
+    "name": "Pace Fitness",
+    "slug": "pace-fitness",
     "version": "0.1.0",
     "orientation": "portrait",
-    "scheme": "appfoundation",
+    "scheme": "pacefitness",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#f7f8f5",
-    "ios": { "supportsTablet": true, "bundleIdentifier": "app.foundation.mobile" },
-    "android": { "package": "app.foundation.mobile", "softwareKeyboardLayoutMode": "pan" },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.pace.fitness" },
+    "android": {
+      "package": "app.pace.fitness",
+      "softwareKeyboardLayoutMode": "pan"
+    },
     "plugins": ["expo-secure-store"],
     "extra": { "apiUrl": "" }
   }

@@ -2,32 +2,58 @@
   "name": "@app/desktop",
   "private": true,
   "version": "0.1.0",
-  "description": "Cross-platform desktop shell for the shared React application",
+  "description": "Pace Fitness desktop for Windows, macOS and Linux",
   "main": "main.cjs",
   "scripts": {
-    "dev": "concurrently -k \"pnpm --filter @app/web dev -- --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env WEB_URL=http://127.0.0.1:5173 electron .\"",
-    "build": "pnpm --filter @app/web build && node scripts/copy-assets.mjs",
+    "dev": "concurrently -k \"pnpm --filter @app/web exec vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env WEB_URL=http://127.0.0.1:5173 electron .\"",
+    "build": "pnpm --filter @app/web build",
+    "typecheck": "tsc --noEmit",
     "start": "electron .",
     "dist": "pnpm build && electron-builder",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "electron": "^38.7.1",
     "electron-updater": "^6.6.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "concurrently": "^9.2.1",
     "cross-env": "^10.1.0",
     "electron-builder": "^26.0.12",
     "wait-on": "^9.0.3"
   },
   "build": {
-    "appId": "app.foundation.desktop",
-    "productName": "App Foundation",
-    "files": ["main.cjs", "preload.cjs", "dist-electron/**/*"],
-    "extraResources": [{ "from": "../web/dist", "to": "web" }],
-    "win": { "target": ["nsis", "portable"] },
-    "mac": { "target": ["dmg", "zip"] },
-    "linux": { "target": ["AppImage"] }
+    "appId": "app.pace.fitness",
+    "productName": "Pace Fitness",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "dist-electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    }
   }
 }

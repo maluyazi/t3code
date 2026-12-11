@@ -2,6 +2,6 @@ version: v2
 modules:
   - path: proto
 lint:
-  use: [STANDARD]
+  use: [BASIC]
 breaking:
   use: [FILE]

@@ -13,7 +13,9 @@ describe("platform contracts", () => {
   it("delivers explicit in-app notifications", async () => {
     const provider = new InAppNotifications();
     let title = "";
-    provider.subscribe((notice) => { title = notice.title; });
+    provider.subscribe((notice) => {
+      title = notice.title;
+    });
     await provider.send("account", "Saved", "Your profile was saved.");
     expect(title).toBe("Saved");
   });

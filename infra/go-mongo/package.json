@@ -1,8 +1,9 @@
 {
   "name": "@app/infra-go-mongo",
   "private": true,
+  "devDependencies": { "cross-env": "^10.1.0" },
   "scripts": {
-    "dev": "go run ./cmd/server",
+    "dev": "cross-env STORE=memory DEVELOPMENT_AUTH_CODE=123456 ACCESS_SIGNING_SECRET=local-development-signing-key-32bytes ADMIN_EMAIL=admin@example.test ADMIN_PASSWORD=operations-password CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:4173 go run ./cmd/server",
     "test": "go test ./internal/...",
     "test:e2e": "go test ./e2e -v"
   }

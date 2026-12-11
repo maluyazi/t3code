@@ -2,8 +2,16 @@
 // @generated from file base/auth/v1/auth.proto (package base.auth.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type {
+  GenFile,
+  GenMessage,
+  GenService,
+} from "@bufbuild/protobuf/codegenv2";
+import {
+  fileDesc,
+  messageDesc,
+  serviceDesc,
+} from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -11,8 +19,12 @@ import type { Message } from "@bufbuild/protobuf";
 /**
  * Describes the file base/auth/v1/auth.proto.
  */
-export const file_base_auth_v1_auth: GenFile = /*@__PURE__*/
-  fileDesc("ChdiYXNlL2F1dGgvdjEvYXV0aC5wcm90bxIMYmFzZS5hdXRoLnYxIogBCgdBY2NvdW50EgoKAmlkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRINCgVwaG9uZRgDIAEoCRINCgVlbWFpbBgEIAEoCRINCgVyb2xlcxgFIAMoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJwCgdTZXNzaW9uEg0KBXRva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKB2FjY291bnQYAyABKAsyFS5iYXNlLmF1dGgudjEuQWNjb3VudCIlChRTZW5kUGhvbmVDb2RlUmVxdWVzdBINCgVwaG9uZRgBIAEoCSIzChVTZW5kUGhvbmVDb2RlUmVzcG9uc2USGgoSZXhwaXJlc19pbl9zZWNvbmRzGAEgASgFIjUKFlNpZ25JbldpdGhQaG9uZVJlcXVlc3QSDQoFcGhvbmUYASABKAkSDAoEY29kZRgCIAEoCSI8ChlTaWduSW5XaXRoUGFzc3dvcmRSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIhMKEUdldFNlc3Npb25SZXF1ZXN0IiwKFFVwZGF0ZVByb2ZpbGVSZXF1ZXN0EhQKDGRpc3BsYXlfbmFtZRgBIAEoCSIQCg5TaWduT3V0UmVxdWVzdCIRCg9TaWduT3V0UmVzcG9uc2Uy5wMKC0F1dGhTZXJ2aWNlElgKDVNlbmRQaG9uZUNvZGUSIi5iYXNlLmF1dGgudjEuU2VuZFBob25lQ29kZVJlcXVlc3QaIy5iYXNlLmF1dGgudjEuU2VuZFBob25lQ29kZVJlc3BvbnNlEk4KD1NpZ25JbldpdGhQaG9uZRIkLmJhc2UuYXV0aC52MS5TaWduSW5XaXRoUGhvbmVSZXF1ZXN0GhUuYmFzZS5hdXRoLnYxLlNlc3Npb24SVAoSU2lnbkluV2l0aFBhc3N3b3JkEicuYmFzZS5hdXRoLnYxLlNpZ25JbldpdGhQYXNzd29yZFJlcXVlc3QaFS5iYXNlLmF1dGgudjEuU2Vzc2lvbhJECgpHZXRTZXNzaW9uEh8uYmFzZS5hdXRoLnYxLkdldFNlc3Npb25SZXF1ZXN0GhUuYmFzZS5hdXRoLnYxLlNlc3Npb24SSgoNVXBkYXRlUHJvZmlsZRIiLmJhc2UuYXV0aC52MS5VcGRhdGVQcm9maWxlUmVxdWVzdBoVLmJhc2UuYXV0aC52MS5BY2NvdW50EkYKB1NpZ25PdXQSHC5iYXNlLmF1dGgudjEuU2lnbk91dFJlcXVlc3QaHS5iYXNlLmF1dGgudjEuU2lnbk91dFJlc3BvbnNlQixaKmFwcC9pbmZyYS9nby1tb25nby9nZW4vYmFzZS9hdXRoL3YxO2F1dGh2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+export const file_base_auth_v1_auth: GenFile =
+  /*@__PURE__*/
+  fileDesc(
+    "ChdiYXNlL2F1dGgvdjEvYXV0aC5wcm90bxIMYmFzZS5hdXRoLnYxIogBCgdBY2NvdW50EgoKAmlkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRINCgVwaG9uZRgDIAEoCRINCgVlbWFpbBgEIAEoCRINCgVyb2xlcxgFIAMoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJwCgdTZXNzaW9uEg0KBXRva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiYKB2FjY291bnQYAyABKAsyFS5iYXNlLmF1dGgudjEuQWNjb3VudCIlChRTZW5kUGhvbmVDb2RlUmVxdWVzdBINCgVwaG9uZRgBIAEoCSIzChVTZW5kUGhvbmVDb2RlUmVzcG9uc2USGgoSZXhwaXJlc19pbl9zZWNvbmRzGAEgASgFIjUKFlNpZ25JbldpdGhQaG9uZVJlcXVlc3QSDQoFcGhvbmUYASABKAkSDAoEY29kZRgCIAEoCSI8ChlTaWduSW5XaXRoUGFzc3dvcmRSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIhMKEUdldFNlc3Npb25SZXF1ZXN0IiwKFFVwZGF0ZVByb2ZpbGVSZXF1ZXN0EhQKDGRpc3BsYXlfbmFtZRgBIAEoCSIQCg5TaWduT3V0UmVxdWVzdCIRCg9TaWduT3V0UmVzcG9uc2Uy5wMKC0F1dGhTZXJ2aWNlElgKDVNlbmRQaG9uZUNvZGUSIi5iYXNlLmF1dGgudjEuU2VuZFBob25lQ29kZVJlcXVlc3QaIy5iYXNlLmF1dGgudjEuU2VuZFBob25lQ29kZVJlc3BvbnNlEk4KD1NpZ25JbldpdGhQaG9uZRIkLmJhc2UuYXV0aC52MS5TaWduSW5XaXRoUGhvbmVSZXF1ZXN0GhUuYmFzZS5hdXRoLnYxLlNlc3Npb24SVAoSU2lnbkluV2l0aFBhc3N3b3JkEicuYmFzZS5hdXRoLnYxLlNpZ25JbldpdGhQYXNzd29yZFJlcXVlc3QaFS5iYXNlLmF1dGgudjEuU2Vzc2lvbhJECgpHZXRTZXNzaW9uEh8uYmFzZS5hdXRoLnYxLkdldFNlc3Npb25SZXF1ZXN0GhUuYmFzZS5hdXRoLnYxLlNlc3Npb24SSgoNVXBkYXRlUHJvZmlsZRIiLmJhc2UuYXV0aC52MS5VcGRhdGVQcm9maWxlUmVxdWVzdBoVLmJhc2UuYXV0aC52MS5BY2NvdW50EkYKB1NpZ25PdXQSHC5iYXNlLmF1dGgudjEuU2lnbk91dFJlcXVlc3QaHS5iYXNlLmF1dGgudjEuU2lnbk91dFJlc3BvbnNlQixaKmFwcC9pbmZyYS9nby1tb25nby9nZW4vYmFzZS9hdXRoL3YxO2F1dGh2MWIGcHJvdG8z",
+    [file_google_protobuf_timestamp],
+  );
 
 /**
  * @generated from message base.auth.v1.Account
@@ -53,7 +65,8 @@ export type Account = Message<"base.auth.v1.Account"> & {
  * Describes the message base.auth.v1.Account.
  * Use `create(AccountSchema)` to create a new message.
  */
-export const AccountSchema: GenMessage<Account> = /*@__PURE__*/
+export const AccountSchema: GenMessage<Account> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 0);
 
 /**
@@ -80,141 +93,152 @@ export type Session = Message<"base.auth.v1.Session"> & {
  * Describes the message base.auth.v1.Session.
  * Use `create(SessionSchema)` to create a new message.
  */
-export const SessionSchema: GenMessage<Session> = /*@__PURE__*/
+export const SessionSchema: GenMessage<Session> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 1);
 
 /**
  * @generated from message base.auth.v1.SendPhoneCodeRequest
  */
-export type SendPhoneCodeRequest = Message<"base.auth.v1.SendPhoneCodeRequest"> & {
-  /**
-   * @generated from field: string phone = 1;
-   */
-  phone: string;
-};
+export type SendPhoneCodeRequest =
+  Message<"base.auth.v1.SendPhoneCodeRequest"> & {
+    /**
+     * @generated from field: string phone = 1;
+     */
+    phone: string;
+  };
 
 /**
  * Describes the message base.auth.v1.SendPhoneCodeRequest.
  * Use `create(SendPhoneCodeRequestSchema)` to create a new message.
  */
-export const SendPhoneCodeRequestSchema: GenMessage<SendPhoneCodeRequest> = /*@__PURE__*/
+export const SendPhoneCodeRequestSchema: GenMessage<SendPhoneCodeRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 2);
 
 /**
  * @generated from message base.auth.v1.SendPhoneCodeResponse
  */
-export type SendPhoneCodeResponse = Message<"base.auth.v1.SendPhoneCodeResponse"> & {
-  /**
-   * @generated from field: int32 expires_in_seconds = 1;
-   */
-  expiresInSeconds: number;
-};
+export type SendPhoneCodeResponse =
+  Message<"base.auth.v1.SendPhoneCodeResponse"> & {
+    /**
+     * @generated from field: int32 expires_in_seconds = 1;
+     */
+    expiresInSeconds: number;
+  };
 
 /**
  * Describes the message base.auth.v1.SendPhoneCodeResponse.
  * Use `create(SendPhoneCodeResponseSchema)` to create a new message.
  */
-export const SendPhoneCodeResponseSchema: GenMessage<SendPhoneCodeResponse> = /*@__PURE__*/
+export const SendPhoneCodeResponseSchema: GenMessage<SendPhoneCodeResponse> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 3);
 
 /**
  * @generated from message base.auth.v1.SignInWithPhoneRequest
  */
-export type SignInWithPhoneRequest = Message<"base.auth.v1.SignInWithPhoneRequest"> & {
-  /**
-   * @generated from field: string phone = 1;
-   */
-  phone: string;
+export type SignInWithPhoneRequest =
+  Message<"base.auth.v1.SignInWithPhoneRequest"> & {
+    /**
+     * @generated from field: string phone = 1;
+     */
+    phone: string;
 
-  /**
-   * @generated from field: string code = 2;
-   */
-  code: string;
-};
+    /**
+     * @generated from field: string code = 2;
+     */
+    code: string;
+  };
 
 /**
  * Describes the message base.auth.v1.SignInWithPhoneRequest.
  * Use `create(SignInWithPhoneRequestSchema)` to create a new message.
  */
-export const SignInWithPhoneRequestSchema: GenMessage<SignInWithPhoneRequest> = /*@__PURE__*/
+export const SignInWithPhoneRequestSchema: GenMessage<SignInWithPhoneRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 4);
 
 /**
  * @generated from message base.auth.v1.SignInWithPasswordRequest
  */
-export type SignInWithPasswordRequest = Message<"base.auth.v1.SignInWithPasswordRequest"> & {
-  /**
-   * @generated from field: string email = 1;
-   */
-  email: string;
+export type SignInWithPasswordRequest =
+  Message<"base.auth.v1.SignInWithPasswordRequest"> & {
+    /**
+     * @generated from field: string email = 1;
+     */
+    email: string;
 
-  /**
-   * @generated from field: string password = 2;
-   */
-  password: string;
-};
+    /**
+     * @generated from field: string password = 2;
+     */
+    password: string;
+  };
 
 /**
  * Describes the message base.auth.v1.SignInWithPasswordRequest.
  * Use `create(SignInWithPasswordRequestSchema)` to create a new message.
  */
-export const SignInWithPasswordRequestSchema: GenMessage<SignInWithPasswordRequest> = /*@__PURE__*/
+export const SignInWithPasswordRequestSchema: GenMessage<SignInWithPasswordRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 5);
 
 /**
  * @generated from message base.auth.v1.GetSessionRequest
  */
-export type GetSessionRequest = Message<"base.auth.v1.GetSessionRequest"> & {
-};
+export type GetSessionRequest = Message<"base.auth.v1.GetSessionRequest"> & {};
 
 /**
  * Describes the message base.auth.v1.GetSessionRequest.
  * Use `create(GetSessionRequestSchema)` to create a new message.
  */
-export const GetSessionRequestSchema: GenMessage<GetSessionRequest> = /*@__PURE__*/
+export const GetSessionRequestSchema: GenMessage<GetSessionRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 6);
 
 /**
  * @generated from message base.auth.v1.UpdateProfileRequest
  */
-export type UpdateProfileRequest = Message<"base.auth.v1.UpdateProfileRequest"> & {
-  /**
-   * @generated from field: string display_name = 1;
-   */
-  displayName: string;
-};
+export type UpdateProfileRequest =
+  Message<"base.auth.v1.UpdateProfileRequest"> & {
+    /**
+     * @generated from field: string display_name = 1;
+     */
+    displayName: string;
+  };
 
 /**
  * Describes the message base.auth.v1.UpdateProfileRequest.
  * Use `create(UpdateProfileRequestSchema)` to create a new message.
  */
-export const UpdateProfileRequestSchema: GenMessage<UpdateProfileRequest> = /*@__PURE__*/
+export const UpdateProfileRequestSchema: GenMessage<UpdateProfileRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 7);
 
 /**
  * @generated from message base.auth.v1.SignOutRequest
  */
-export type SignOutRequest = Message<"base.auth.v1.SignOutRequest"> & {
-};
+export type SignOutRequest = Message<"base.auth.v1.SignOutRequest"> & {};
 
 /**
  * Describes the message base.auth.v1.SignOutRequest.
  * Use `create(SignOutRequestSchema)` to create a new message.
  */
-export const SignOutRequestSchema: GenMessage<SignOutRequest> = /*@__PURE__*/
+export const SignOutRequestSchema: GenMessage<SignOutRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 8);
 
 /**
  * @generated from message base.auth.v1.SignOutResponse
  */
-export type SignOutResponse = Message<"base.auth.v1.SignOutResponse"> & {
-};
+export type SignOutResponse = Message<"base.auth.v1.SignOutResponse"> & {};
 
 /**
  * Describes the message base.auth.v1.SignOutResponse.
  * Use `create(SignOutResponseSchema)` to create a new message.
  */
-export const SignOutResponseSchema: GenMessage<SignOutResponse> = /*@__PURE__*/
+export const SignOutResponseSchema: GenMessage<SignOutResponse> =
+  /*@__PURE__*/
   messageDesc(file_base_auth_v1_auth, 9);
 
 /**
@@ -230,7 +254,7 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof SendPhoneCodeRequestSchema;
     output: typeof SendPhoneCodeResponseSchema;
-  },
+  };
   /**
    * @generated from rpc base.auth.v1.AuthService.SignInWithPhone
    */
@@ -238,7 +262,7 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof SignInWithPhoneRequestSchema;
     output: typeof SessionSchema;
-  },
+  };
   /**
    * @generated from rpc base.auth.v1.AuthService.SignInWithPassword
    */
@@ -246,7 +270,7 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof SignInWithPasswordRequestSchema;
     output: typeof SessionSchema;
-  },
+  };
   /**
    * @generated from rpc base.auth.v1.AuthService.GetSession
    */
@@ -254,7 +278,7 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof GetSessionRequestSchema;
     output: typeof SessionSchema;
-  },
+  };
   /**
    * @generated from rpc base.auth.v1.AuthService.UpdateProfile
    */
@@ -262,7 +286,7 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof UpdateProfileRequestSchema;
     output: typeof AccountSchema;
-  },
+  };
   /**
    * @generated from rpc base.auth.v1.AuthService.SignOut
    */
@@ -270,7 +294,5 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof SignOutRequestSchema;
     output: typeof SignOutResponseSchema;
-  },
-}> = /*@__PURE__*/
-  serviceDesc(file_base_auth_v1_auth, 0);
-
+  };
+}> = /*@__PURE__*/ serviceDesc(file_base_auth_v1_auth, 0);

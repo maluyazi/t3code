@@ -12,13 +12,17 @@
   },
   "dependencies": {
     "@app/core": "workspace:*",
+    "@app/api": "workspace:*",
+    "@bufbuild/protobuf": "^2.10.1",
     "@app/platform": "workspace:*",
     "@app/ui-core": "workspace:*",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
+    "@types/qrcode": "^1.5.5",
     "@vitejs/plugin-react": "^5.1.1",
     "vite": "^7.2.2",
     "vitest": "^3.2.4"

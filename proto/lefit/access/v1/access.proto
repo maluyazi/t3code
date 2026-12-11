@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package lefit.access.v1;
+
+option go_package = "app/infra/go-mongo/gen/lefit/access/v1;accessv1";
+
+import "google/protobuf/timestamp.proto";
+
+service AccessService {
+  rpc CreatePass(CreatePassRequest) returns (AccessPass);
+  rpc VerifyPass(VerifyPassRequest) returns (VerifyPassResponse);
+  rpc ListRecords(ListRecordsRequest) returns (ListRecordsResponse);
+}
+
+message AccessPass {
+  string token = 1;
+  string store_id = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+message CreatePassRequest { string store_id = 1; }
+message VerifyPassRequest {
+  string token = 1;
+  string store_id = 2;
+  string device_name = 3;
+}
+message AccessRecord {
+  string id = 1;
+  string account_id = 2;
+  string account_name = 3;
+  string store_id = 4;
+  string store_name = 5;
+  string device_name = 6;
+  bool allowed = 7;
+  string reason = 8;
+  google.protobuf.Timestamp verified_at = 9;
+}
+message VerifyPassResponse { bool allowed = 1; string reason = 2; AccessRecord record = 3; }
+message ListRecordsRequest { string store_id = 1; int32 page_size = 2; string page_token = 3; }
+message ListRecordsResponse { repeated AccessRecord records = 1; string next_page_token = 2; }

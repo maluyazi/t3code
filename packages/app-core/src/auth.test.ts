@@ -23,8 +23,13 @@ describe("authentication flow", () => {
   });
 
   it("rejects an invalid verification code", async () => {
-    const controller = new AuthController(new MockAuthApi(), new MemorySecureStorage());
-    await expect(controller.signInWithPhone("13800138000", "000000")).rejects.toThrow("Invalid");
+    const controller = new AuthController(
+      new MockAuthApi(),
+      new MemorySecureStorage(),
+    );
+    await expect(
+      controller.signInWithPhone("13800138000", "000000"),
+    ).rejects.toThrow("Invalid");
     expect(controller.getState().status).toBe("anonymous");
   });
 });

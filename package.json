@@ -1,21 +1,26 @@
 {
-  "name": "multiplatform-app-foundation",
+  "name": "pace-fitness",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.29.0",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "dev": "pnpm --filter @app/web dev",
+    "dev": "concurrently -k \"pnpm dev:infra\" \"pnpm dev:web\"",
     "dev:web": "pnpm --filter @app/web dev",
-    "dev:desktop": "pnpm --filter @app/desktop dev",
-    "dev:mobile": "pnpm --filter @app/mobile start",
+    "dev:desktop": "concurrently -k \"pnpm dev:infra\" \"pnpm --filter @app/desktop dev\"",
+    "dev:mobile": "concurrently -k \"pnpm dev:infra\" \"pnpm --filter @app/mobile start\"",
     "dev:infra": "pnpm --dir infra/go-mongo dev",
-    "build": "pnpm --filter @app/web build && pnpm --filter @app/desktop build",
+    "build": "pnpm --filter @app/desktop build",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "test:e2e": "pnpm --filter @app/web test:e2e && pnpm --dir infra/go-mongo test:e2e",
-    "generate": "buf generate",
-    "check": "pnpm typecheck && pnpm test"
+    "test:e2e": "pnpm --filter @app/web test:e2e && pnpm --filter @app/desktop test:e2e && pnpm --dir infra/go-mongo test:e2e",
+    "test:mobile": "pnpm --filter @app/mobile bundle:android && pnpm --filter @app/mobile bundle:ios",
+    "generate": "buf generate && prettier --write packages/api/src/gen && gofmt -w infra/go-mongo/gen",
+    "format": "prettier --write apps packages scripts package.json tsconfig.json && gofmt -w infra/go-mongo/cmd infra/go-mongo/internal infra/go-mongo/e2e",
+    "format:check": "prettier --check apps packages scripts package.json tsconfig.json && buf lint && node scripts/check-gofmt.mjs",
+    "check": "pnpm format:check && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
     "@bufbuild/buf": "1.61.0",
@@ -24,6 +29,8 @@
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
+    "concurrently": "^9.2.1",
+    "prettier": "^3.6.2",
     "typescript": "^5.9.3",
     "vite": "^7.2.2",
     "vitest": "^3.2.4"

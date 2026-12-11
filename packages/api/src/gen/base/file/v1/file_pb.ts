@@ -2,8 +2,16 @@
 // @generated from file base/file/v1/file.proto (package base.file.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type {
+  GenFile,
+  GenMessage,
+  GenService,
+} from "@bufbuild/protobuf/codegenv2";
+import {
+  fileDesc,
+  messageDesc,
+  serviceDesc,
+} from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -11,8 +19,12 @@ import type { Message } from "@bufbuild/protobuf";
 /**
  * Describes the file base/file/v1/file.proto.
  */
-export const file_base_file_v1_file: GenFile = /*@__PURE__*/
-  fileDesc("ChdiYXNlL2ZpbGUvdjEvZmlsZS5wcm90bxIMYmFzZS5maWxlLnYxIowBCgRGaWxlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAMSEAoIb3duZXJfaWQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXgoRVXBsb2FkRmlsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIUCgxjb250ZW50X3R5cGUYAiABKAkSDAoEZGF0YRgDIAEoDBIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiHAoOR2V0RmlsZVJlcXVlc3QSCgoCaWQYASABKAkiQQoPR2V0RmlsZVJlc3BvbnNlEiAKBGZpbGUYASABKAsyEi5iYXNlLmZpbGUudjEuRmlsZRIMCgRkYXRhGAIgASgMIjkKEExpc3RGaWxlc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiTwoRTGlzdEZpbGVzUmVzcG9uc2USIQoFZmlsZXMYASADKAsyEi5iYXNlLmZpbGUudjEuRmlsZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiHwoRRGVsZXRlRmlsZVJlcXVlc3QSCgoCaWQYASABKAkiFAoSRGVsZXRlRmlsZVJlc3BvbnNlMrcCCgtGaWxlU2VydmljZRJBCgpVcGxvYWRGaWxlEh8uYmFzZS5maWxlLnYxLlVwbG9hZEZpbGVSZXF1ZXN0GhIuYmFzZS5maWxlLnYxLkZpbGUSRgoHR2V0RmlsZRIcLmJhc2UuZmlsZS52MS5HZXRGaWxlUmVxdWVzdBodLmJhc2UuZmlsZS52MS5HZXRGaWxlUmVzcG9uc2USTAoJTGlzdEZpbGVzEh4uYmFzZS5maWxlLnYxLkxpc3RGaWxlc1JlcXVlc3QaHy5iYXNlLmZpbGUudjEuTGlzdEZpbGVzUmVzcG9uc2USTwoKRGVsZXRlRmlsZRIfLmJhc2UuZmlsZS52MS5EZWxldGVGaWxlUmVxdWVzdBogLmJhc2UuZmlsZS52MS5EZWxldGVGaWxlUmVzcG9uc2VCLFoqYXBwL2luZnJhL2dvLW1vbmdvL2dlbi9iYXNlL2ZpbGUvdjE7ZmlsZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+export const file_base_file_v1_file: GenFile =
+  /*@__PURE__*/
+  fileDesc(
+    "ChdiYXNlL2ZpbGUvdjEvZmlsZS5wcm90bxIMYmFzZS5maWxlLnYxIowBCgRGaWxlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAMSEAoIb3duZXJfaWQYBSABKAkSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXgoRVXBsb2FkRmlsZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIUCgxjb250ZW50X3R5cGUYAiABKAkSDAoEZGF0YRgDIAEoDBIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiHAoOR2V0RmlsZVJlcXVlc3QSCgoCaWQYASABKAkiQQoPR2V0RmlsZVJlc3BvbnNlEiAKBGZpbGUYASABKAsyEi5iYXNlLmZpbGUudjEuRmlsZRIMCgRkYXRhGAIgASgMIjkKEExpc3RGaWxlc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiTwoRTGlzdEZpbGVzUmVzcG9uc2USIQoFZmlsZXMYASADKAsyEi5iYXNlLmZpbGUudjEuRmlsZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiHwoRRGVsZXRlRmlsZVJlcXVlc3QSCgoCaWQYASABKAkiFAoSRGVsZXRlRmlsZVJlc3BvbnNlMrcCCgtGaWxlU2VydmljZRJBCgpVcGxvYWRGaWxlEh8uYmFzZS5maWxlLnYxLlVwbG9hZEZpbGVSZXF1ZXN0GhIuYmFzZS5maWxlLnYxLkZpbGUSRgoHR2V0RmlsZRIcLmJhc2UuZmlsZS52MS5HZXRGaWxlUmVxdWVzdBodLmJhc2UuZmlsZS52MS5HZXRGaWxlUmVzcG9uc2USTAoJTGlzdEZpbGVzEh4uYmFzZS5maWxlLnYxLkxpc3RGaWxlc1JlcXVlc3QaHy5iYXNlLmZpbGUudjEuTGlzdEZpbGVzUmVzcG9uc2USTwoKRGVsZXRlRmlsZRIfLmJhc2UuZmlsZS52MS5EZWxldGVGaWxlUmVxdWVzdBogLmJhc2UuZmlsZS52MS5EZWxldGVGaWxlUmVzcG9uc2VCLFoqYXBwL2luZnJhL2dvLW1vbmdvL2dlbi9iYXNlL2ZpbGUvdjE7ZmlsZXYxYgZwcm90bzM",
+    [file_google_protobuf_timestamp],
+  );
 
 /**
  * @generated from message base.file.v1.File
@@ -53,7 +65,8 @@ export type File = Message<"base.file.v1.File"> & {
  * Describes the message base.file.v1.File.
  * Use `create(FileSchema)` to create a new message.
  */
-export const FileSchema: GenMessage<File> = /*@__PURE__*/
+export const FileSchema: GenMessage<File> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 0);
 
 /**
@@ -87,7 +100,8 @@ export type UploadFileRequest = Message<"base.file.v1.UploadFileRequest"> & {
  * Describes the message base.file.v1.UploadFileRequest.
  * Use `create(UploadFileRequestSchema)` to create a new message.
  */
-export const UploadFileRequestSchema: GenMessage<UploadFileRequest> = /*@__PURE__*/
+export const UploadFileRequestSchema: GenMessage<UploadFileRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 1);
 
 /**
@@ -104,7 +118,8 @@ export type GetFileRequest = Message<"base.file.v1.GetFileRequest"> & {
  * Describes the message base.file.v1.GetFileRequest.
  * Use `create(GetFileRequestSchema)` to create a new message.
  */
-export const GetFileRequestSchema: GenMessage<GetFileRequest> = /*@__PURE__*/
+export const GetFileRequestSchema: GenMessage<GetFileRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 2);
 
 /**
@@ -126,7 +141,8 @@ export type GetFileResponse = Message<"base.file.v1.GetFileResponse"> & {
  * Describes the message base.file.v1.GetFileResponse.
  * Use `create(GetFileResponseSchema)` to create a new message.
  */
-export const GetFileResponseSchema: GenMessage<GetFileResponse> = /*@__PURE__*/
+export const GetFileResponseSchema: GenMessage<GetFileResponse> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 3);
 
 /**
@@ -148,7 +164,8 @@ export type ListFilesRequest = Message<"base.file.v1.ListFilesRequest"> & {
  * Describes the message base.file.v1.ListFilesRequest.
  * Use `create(ListFilesRequestSchema)` to create a new message.
  */
-export const ListFilesRequestSchema: GenMessage<ListFilesRequest> = /*@__PURE__*/
+export const ListFilesRequestSchema: GenMessage<ListFilesRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 4);
 
 /**
@@ -170,7 +187,8 @@ export type ListFilesResponse = Message<"base.file.v1.ListFilesResponse"> & {
  * Describes the message base.file.v1.ListFilesResponse.
  * Use `create(ListFilesResponseSchema)` to create a new message.
  */
-export const ListFilesResponseSchema: GenMessage<ListFilesResponse> = /*@__PURE__*/
+export const ListFilesResponseSchema: GenMessage<ListFilesResponse> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 5);
 
 /**
@@ -187,20 +205,22 @@ export type DeleteFileRequest = Message<"base.file.v1.DeleteFileRequest"> & {
  * Describes the message base.file.v1.DeleteFileRequest.
  * Use `create(DeleteFileRequestSchema)` to create a new message.
  */
-export const DeleteFileRequestSchema: GenMessage<DeleteFileRequest> = /*@__PURE__*/
+export const DeleteFileRequestSchema: GenMessage<DeleteFileRequest> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 6);
 
 /**
  * @generated from message base.file.v1.DeleteFileResponse
  */
-export type DeleteFileResponse = Message<"base.file.v1.DeleteFileResponse"> & {
-};
+export type DeleteFileResponse =
+  Message<"base.file.v1.DeleteFileResponse"> & {};
 
 /**
  * Describes the message base.file.v1.DeleteFileResponse.
  * Use `create(DeleteFileResponseSchema)` to create a new message.
  */
-export const DeleteFileResponseSchema: GenMessage<DeleteFileResponse> = /*@__PURE__*/
+export const DeleteFileResponseSchema: GenMessage<DeleteFileResponse> =
+  /*@__PURE__*/
   messageDesc(file_base_file_v1_file, 7);
 
 /**
@@ -216,7 +236,7 @@ export const FileService: GenService<{
     methodKind: "unary";
     input: typeof UploadFileRequestSchema;
     output: typeof FileSchema;
-  },
+  };
   /**
    * @generated from rpc base.file.v1.FileService.GetFile
    */
@@ -224,7 +244,7 @@ export const FileService: GenService<{
     methodKind: "unary";
     input: typeof GetFileRequestSchema;
     output: typeof GetFileResponseSchema;
-  },
+  };
   /**
    * @generated from rpc base.file.v1.FileService.ListFiles
    */
@@ -232,7 +252,7 @@ export const FileService: GenService<{
     methodKind: "unary";
     input: typeof ListFilesRequestSchema;
     output: typeof ListFilesResponseSchema;
-  },
+  };
   /**
    * @generated from rpc base.file.v1.FileService.DeleteFile
    */
@@ -240,7 +260,5 @@ export const FileService: GenService<{
     methodKind: "unary";
     input: typeof DeleteFileRequestSchema;
     output: typeof DeleteFileResponseSchema;
-  },
-}> = /*@__PURE__*/
-  serviceDesc(file_base_file_v1_file, 0);
-
+  };
+}> = /*@__PURE__*/ serviceDesc(file_base_file_v1_file, 0);

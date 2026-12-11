@@ -13,7 +13,12 @@ import (
 	"syscall"
 	"time"
 
+	"app/infra/go-mongo/gen/lefit/access/v1/accessv1connect"
+	"app/infra/go-mongo/gen/lefit/booking/v1/bookingv1connect"
+	"app/infra/go-mongo/gen/lefit/payment/v1/paymentv1connect"
 	"app/infra/go-mongo/internal/app"
+	"app/infra/go-mongo/internal/lefit"
+	"app/infra/go-mongo/internal/lefitapi"
 	"app/infra/go-mongo/internal/service"
 	"app/infra/go-mongo/internal/storage"
 	"app/infra/go-mongo/internal/store"
@@ -31,7 +36,7 @@ func main() {
 func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	database, closeDatabase, err := openStore(ctx)
+	database, businessData, closeDatabase, err := openStores(ctx)
 	if err != nil {
 		return err
 	}
@@ -47,8 +52,27 @@ func run() error {
 	if code == "" {
 		return errors.New("DEVELOPMENT_AUTH_CODE is required until an SMS Auth Provider is configured")
 	}
+	accessSecret := os.Getenv("ACCESS_SIGNING_SECRET")
+	if len(accessSecret) < 32 {
+		return errors.New("ACCESS_SIGNING_SECRET must contain at least 32 characters")
+	}
 	origins := strings.Split(environment("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"), ",")
-	server := &http.Server{Addr: ":" + environment("PORT", "8080"), Handler: app.NewHandler(database, objects, service.DevelopmentCodes{Code: code}, origins), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	auth := service.NewAuth(database, service.DevelopmentCodes{Code: code}, service.WithDefaultRoles(lefitapi.RoleMember))
+	booking := lefitapi.NewBooking(database, businessData)
+	payment := lefitapi.NewPayment(database, businessData, lefitapi.MockPayment{})
+	access := lefitapi.NewAccess(database, businessData, []byte(accessSecret))
+	handler := app.NewHandler(database, objects, service.DevelopmentCodes{Code: code}, origins,
+		app.WithAuth(auth),
+		app.WithRoutes(func(mux *http.ServeMux) {
+			path, route := bookingv1connect.NewBookingServiceHandler(booking)
+			mux.Handle(path, route)
+			path, route = paymentv1connect.NewPaymentServiceHandler(payment)
+			mux.Handle(path, route)
+			path, route = accessv1connect.NewAccessServiceHandler(access)
+			mux.Handle(path, route)
+		}),
+	)
+	server := &http.Server{Addr: ":" + environment("PORT", "8080"), Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
 		shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -62,25 +86,31 @@ func run() error {
 	return nil
 }
 
-func openStore(ctx context.Context) (store.Store, func(), error) {
+func openStores(ctx context.Context) (store.Store, lefit.Database, func(), error) {
 	if os.Getenv("STORE") == "memory" {
-		return store.NewMemory(), func() {}, nil
+		return store.NewMemory(), lefit.NewMemoryStore(), func() {}, nil
 	}
 	client, err := mongo.Connect(options.Client().ApplyURI(environment("MONGO_URI", "mongodb://localhost:27017")).SetTimeout(10 * time.Second))
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	closeClient := func() { _ = client.Disconnect(context.Background()) }
 	if err := client.Ping(ctx, nil); err != nil {
 		closeClient()
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	database := store.NewMongo(client.Database(environment("MONGO_DATABASE", "app")))
-	if err := database.EnsureIndexes(ctx); err != nil {
+	database := client.Database(environment("MONGO_DATABASE", "app"))
+	baseStore := store.NewMongo(database)
+	businessStore := lefit.NewMongoStore(database)
+	if err := baseStore.EnsureIndexes(ctx); err != nil {
 		closeClient()
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	return database, closeClient, nil
+	if err := businessStore.EnsureIndexes(ctx); err != nil {
+		closeClient()
+		return nil, nil, nil, err
+	}
+	return baseStore, businessStore, closeClient, nil
 }
 
 func openStorage(ctx context.Context) (storage.Provider, error) {

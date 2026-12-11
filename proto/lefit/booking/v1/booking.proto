@@ -1,0 +1,98 @@
+syntax = "proto3";
+
+package lefit.booking.v1;
+
+option go_package = "app/infra/go-mongo/gen/lefit/booking/v1;bookingv1";
+
+import "google/protobuf/timestamp.proto";
+
+service BookingService {
+  rpc ListStores(ListStoresRequest) returns (ListStoresResponse);
+  rpc CreateStore(CreateStoreRequest) returns (Store);
+  rpc UpdateStore(UpdateStoreRequest) returns (Store);
+  rpc ListCourses(ListCoursesRequest) returns (ListCoursesResponse);
+  rpc CreateCourse(CreateCourseRequest) returns (Course);
+  rpc UpdateCourse(UpdateCourseRequest) returns (Course);
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
+  rpc CreateSession(CreateSessionRequest) returns (ClassSession);
+  rpc CancelSession(CancelSessionRequest) returns (ClassSession);
+  rpc CreateBooking(CreateBookingRequest) returns (Booking);
+  rpc CancelBooking(CancelBookingRequest) returns (Booking);
+  rpc ListMyBookings(ListMyBookingsRequest) returns (ListMyBookingsResponse);
+  rpc ListSessionBookings(ListSessionBookingsRequest) returns (ListSessionBookingsResponse);
+}
+
+message Store {
+  string id = 1;
+  string name = 2;
+  string address = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+message CreateStoreRequest { string name = 1; string address = 2; }
+message UpdateStoreRequest { string id = 1; string name = 2; string address = 3; }
+message ListStoresRequest { int32 page_size = 1; string page_token = 2; }
+message ListStoresResponse { repeated Store stores = 1; string next_page_token = 2; }
+
+message Course {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string coach_name = 4;
+  string coach_bio = 5;
+}
+message CreateCourseRequest { string name = 1; string description = 2; string coach_name = 3; string coach_bio = 4; }
+message UpdateCourseRequest { string id = 1; string name = 2; string description = 3; string coach_name = 4; string coach_bio = 5; }
+message ListCoursesRequest { int32 page_size = 1; string page_token = 2; }
+message ListCoursesResponse { repeated Course courses = 1; string next_page_token = 2; }
+
+message ClassSession {
+  string id = 1;
+  string course_id = 2;
+  string store_id = 3;
+  string course_name = 4;
+  string store_name = 5;
+  string coach_name = 6;
+  google.protobuf.Timestamp starts_at = 7;
+  google.protobuf.Timestamp ends_at = 8;
+  int32 capacity = 9;
+  int32 booked_count = 10;
+  google.protobuf.Timestamp cancelled_at = 11;
+}
+message CreateSessionRequest {
+  string course_id = 1;
+  string store_id = 2;
+  google.protobuf.Timestamp starts_at = 3;
+  google.protobuf.Timestamp ends_at = 4;
+  int32 capacity = 5;
+}
+message ListSessionsRequest {
+  string store_id = 1;
+  google.protobuf.Timestamp from = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+message ListSessionsResponse { repeated ClassSession sessions = 1; string next_page_token = 2; }
+message CancelSessionRequest { string id = 1; }
+
+message Booking {
+  string id = 1;
+  string session_id = 2;
+  string account_id = 3;
+  string store_id = 4;
+  string course_name = 5;
+  string store_name = 6;
+  string coach_name = 7;
+  google.protobuf.Timestamp starts_at = 8;
+  google.protobuf.Timestamp ends_at = 9;
+  BookingStatus status = 10;
+  string cancellation_reason = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp cancelled_at = 13;
+}
+enum BookingStatus { BOOKING_STATUS_UNSPECIFIED = 0; BOOKING_STATUS_BOOKED = 1; BOOKING_STATUS_CANCELLED = 2; BOOKING_STATUS_COMPLETED = 3; }
+message CreateBookingRequest { string session_id = 1; string idempotency_key = 2; }
+message CancelBookingRequest { string booking_id = 1; }
+message ListMyBookingsRequest { int32 page_size = 1; string page_token = 2; }
+message ListMyBookingsResponse { repeated Booking bookings = 1; string next_page_token = 2; }
+message ListSessionBookingsRequest { string session_id = 1; }
+message ListSessionBookingsResponse { repeated Booking bookings = 1; }

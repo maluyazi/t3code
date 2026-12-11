@@ -1,15 +1,52 @@
-# Optional Go + MongoDB infrastructure
+# Go + MongoDB infrastructure
 
-This module is not started by the client applications. Enable it by setting `VITE_API_URL` (Web/Desktop) or `EXPO_PUBLIC_API_URL` (Expo) to its Connect HTTP origin.
+On `lefit`, this module serves the common Auth/File contracts and the fitness Booking/Payment/Access contracts. The client applications connect only when an API URL is configured; no local business server is embedded in any client.
+
+## Development without Docker
+
+The workspace scripts supply the development code, signing key and admin account:
 
 ```sh
-# Real MongoDB and local object storage
-docker compose up --build
-
-# Or run without Docker for API development and tests
-STORE=memory DEVELOPMENT_AUTH_CODE=123456 go run ./cmd/server
+pnpm dev:infra
 ```
 
-`DEVELOPMENT_AUTH_CODE` is intentionally mandatory. Production must replace `DevelopmentCodes` with an SMS authentication provider rather than silently treating development codes as real delivery. Set `STORAGE_DRIVER=s3` and the `S3_*` variables for S3-compatible object storage. MongoDB never stores file contents.
+The equivalent direct command on PowerShell is:
 
-Run `go test ./...` for unit and HTTP end-to-end coverage. The E2E suite starts the real Connect handlers over `httptest`, uses generated Go clients, and covers login, session restoration, profile updates, idempotent upload, file reads, pagination and logout revocation.
+```powershell
+$env:STORE="memory"
+$env:DEVELOPMENT_AUTH_CODE="123456"
+$env:ACCESS_SIGNING_SECRET="local-development-signing-key-32bytes"
+$env:ADMIN_EMAIL="admin@example.test"
+$env:ADMIN_PASSWORD="operations-password"
+go run ./cmd/server
+```
+
+Memory mode exists for local development and deterministic E2E tests. Production must use MongoDB, a random `ACCESS_SIGNING_SECRET`, an SMS Auth Provider, and a real payment callback Provider. `DevelopmentCodes` is deliberately mandatory and must not be mistaken for SMS delivery. The Mock payment provider accepts simulated outcomes; real providers must never trust a client-side success result.
+
+## MongoDB and storage
+
+```sh
+docker compose up --build
+```
+
+MongoDB initialization creates account uniqueness, session expiry, idempotency, capacity and history indexes, and records independent base/business schema versions. MongoDB stores no large binary objects. Local disk is the default storage; set `STORAGE_DRIVER=s3` and the `S3_*` variables for an S3-compatible provider.
+
+## Tests
+
+```sh
+go test ./...
+```
+
+The E2E suite starts real Connect HTTP handlers and uses generated Go clients. It covers authentication, profile/session behavior, files, catalog administration, payments, membership extension, bookings, refund cascading, signed single-use access, failure history and concurrent writes. Live MongoDB and S3 verification requires the corresponding services.
+
+## Code generation
+
+From the repository root, install the pinned generators and regenerate all contracts:
+
+```sh
+go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.10
+go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.19.1
+pnpm generate
+```
+
+Do not edit `gen/` output by hand.
