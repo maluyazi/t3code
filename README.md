@@ -4,10 +4,11 @@ A multi-platform studio booking example built on the `base` branch. The product 
 
 ## Run locally
 
-Requires Node 22.12+, pnpm 12, and Go 1.25. The default development command starts the real Connect API with an isolated in-memory store, plus the Web app. No Docker or MongoDB is needed for this mode.
+Requires Node 22.12+, pnpm 12, and Go 1.25. After installing the pinned Go codegen plugins (`protoc-gen-go@v1.36.10` and `protoc-gen-connect-go@v1.19.1`), generate Protobuf/Connect stubs once before running locally:
 
 ```sh
 pnpm install
+pnpm generate
 pnpm dev
 ```
 
@@ -27,25 +28,26 @@ Android emulators call `10.0.2.2:8080`. For a physical device or another remote 
 ## MongoDB and object storage
 
 ```sh
-docker compose -f infra/go-mongo/compose.yaml up --build
+pnpm generate
+docker compose -f services/lefit/compose.yaml up --build
 VITE_API_URL=http://localhost:8080 pnpm dev:web
 ```
 
-MongoDB stores accounts, hashed sessions, business records, and file metadata. Local disk is the default object store; `STORAGE_DRIVER=s3` enables the S3-compatible adapter. See `infra/go-mongo/.env.example` for signing, CORS, storage, and admin configuration.
+MongoDB runs as a single-node replica set (`rs0`) for multi-document transactions. Local disk is the default object store; `STORAGE_DRIVER=s3` enables the S3-compatible adapter.
 
 ## Verify
 
 ```sh
-pnpm check          # formatting, Buf lint, TypeScript and unit tests
-pnpm test:e2e      # real Go Connect API + Web journey + Electron session restore
-pnpm test:mobile   # Android and iOS Hermes production bundles
-pnpm build         # production Web assets used by Desktop
+pnpm generate       # generate gitignored TS/Go Protobuf & Connect code
+pnpm check          # formatting, Buf STANDARD lint, TypeScript and unit tests
+pnpm test:go        # Go E2E suites for infra/go-mongo and services/lefit
+pnpm test:e2e       # real Go Connect API + Web journey + Electron session restore
+pnpm test:mobile    # Android and iOS Hermes production bundles
+pnpm build          # production Web assets used by Desktop
 ```
-
-The Web E2E uses separate admin/member browser contexts to create catalog data, buy a card, book a class, verify and replay a dynamic pass, refund the order, and inspect retained history. Go E2E additionally covers capacity races, concurrent idempotency, overlapping sessions, role permissions, cancellation rules, file storage, and refund-triggered access denial. MongoDB/S3 live integration requires Docker or service credentials; the default E2E store is in memory.
 
 ## Contracts and branches
 
-Protobuf sources are in `proto/base` and `proto/lefit`. Generated Go and TypeScript code is committed for reproducible installs but must never be edited manually. After installing the pinned Go plugins listed in `infra/go-mongo/README.md`, run `pnpm generate`.
+Protobuf sources live in `proto/base` and `proto/lefit`. All generated files (`packages/api/src/gen/`, `infra/go-mongo/gen/`, `services/*/gen/`) are excluded from Git via `.gitignore` and generated automatically in CI (`.github/workflows/ci.yml`).
 
-`base` owns generic shells, Auth, settings, common contracts, and optional infrastructure. `lefit` owns all fitness protocols, domain rules, and UI. Generic improvements may be backported individually to `base`; the whole business branch is never merged back.
+`base` owns generic shells, Auth, settings, common contracts, and reusable infrastructure (`infra/go-mongo`). `lefit` owns fitness protocols (`proto/lefit`), business core (`packages/lefit-core`), backend service (`services/lefit`), and UI (`apps/*/src/app.config.tsx`). Generic improvements flow one-way from `base` into business branches.
