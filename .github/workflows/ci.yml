@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+
+      - name: Install Go Protobuf and Connect generators
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.10
+          go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.19.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Protobuf and Connect code
+        run: pnpm generate
+
+      - name: Lint Protobuf contracts
+        run: pnpm exec buf lint
+
+      - name: Run checks (format, typecheck, unit tests)
+        run: pnpm check
+
+      - name: Build web bundle
+        run: pnpm --filter @app/web build
+
+      - name: Run Go E2E tests
+        run: pnpm test:go

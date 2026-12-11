@@ -8,6 +8,7 @@ Requires Node 22.12+ and pnpm 12.
 
 ```sh
 pnpm install
+pnpm generate      # generates ignored TS/Go Protobuf & Connect stubs
 pnpm dev:web       # Mock Auth, no backend required
 pnpm dev:desktop   # shared Web UI in the Electron shell
 pnpm dev:mobile    # Expo; use an emulator or a physical device
@@ -24,7 +25,7 @@ docker compose -f infra/go-mongo/compose.yaml up --build
 VITE_API_URL=http://localhost:8080 pnpm dev:web
 ```
 
-API sources live in `proto/`. After changing them, install the Go generator tools and run `pnpm generate`; never edit files under `packages/api/src/gen` or `infra/go-mongo/gen` manually.
+API sources live in `proto/`. Generated files under `packages/api/src/gen/`, `infra/go-mongo/gen/`, and `services/*/gen/` are gitignored and generated automatically in CI (`.github/workflows/ci.yml`). Locally, install the Go generator tools once and run `pnpm generate`:
 
 ```sh
 go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.10

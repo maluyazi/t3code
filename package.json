@@ -14,6 +14,7 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm --filter @app/web test:e2e && pnpm --dir infra/go-mongo test:e2e",
+    "test:go": "pnpm --dir infra/go-mongo test:e2e",
     "generate": "buf generate",
     "check": "pnpm typecheck && pnpm test"
   },

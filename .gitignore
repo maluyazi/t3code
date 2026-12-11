@@ -22,3 +22,6 @@ infra/go-mongo/app.exe
 .vscode/
 native/
 release/
+packages/api/src/gen/
+infra/go-mongo/gen/
+services/*/gen/
