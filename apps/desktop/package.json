@@ -2,6 +2,7 @@
   "name": "@app/desktop",
   "private": true,
   "version": "0.1.0",
+  "author": "Pace Fitness",
   "description": "Pace Fitness desktop for Windows, macOS and Linux",
   "main": "main.cjs",
   "scripts": {
@@ -9,18 +10,19 @@
     "build": "pnpm --filter @app/web build",
     "typecheck": "tsc --noEmit",
     "start": "electron .",
+    "build:dir": "pnpm build && electron-builder --dir -c.win.signAndEditExecutable=false -c.electronDist=node_modules/electron/dist",
     "dist": "pnpm build && electron-builder",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "electron": "^38.7.1",
     "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "concurrently": "^9.2.1",
     "cross-env": "^10.1.0",
+    "electron": "^38.7.1",
     "electron-builder": "^26.0.12",
     "wait-on": "^9.0.3"
   },

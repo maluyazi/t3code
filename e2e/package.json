@@ -1,0 +1,14 @@
+{
+  "name": "@app/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "regression": "node ./run.mjs",
+    "test:web": "playwright test --project=web",
+    "test:desktop": "playwright test --project=desktop"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2"
+  }
+}
