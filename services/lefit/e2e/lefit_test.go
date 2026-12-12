@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -25,6 +27,7 @@ import (
 	"app/services/lefit/gen/lefit/payment/v1/paymentv1connect"
 	"app/services/lefit/internal/domain"
 	"app/services/lefit/internal/repository/memory"
+	mongorepo "app/services/lefit/internal/repository/mongo"
 	"app/services/lefit/internal/service"
 	connectapi "app/services/lefit/internal/transport/connect"
 	httpapi "app/services/lefit/internal/transport/http"
@@ -45,6 +48,36 @@ type fixture struct {
 	paymentSvc *service.PaymentService
 }
 
+func openTestStores(t *testing.T) (basestore.Store, domain.UnitOfWork) {
+	t.Helper()
+	uri := strings.TrimSpace(os.Getenv("TEST_MONGO_URI"))
+	if uri == "" {
+		return basestore.NewMemory(), memory.NewStore()
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	dbName := fmt.Sprintf("test_lefit_%d", time.Now().UnixNano())
+	db, closeClient, err := server.OpenMongoDatabase(ctx, uri, dbName)
+	if err != nil {
+		t.Fatalf("connect TEST_MONGO_URI: %v", err)
+	}
+	t.Cleanup(func() {
+		dropCtx, dropCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer dropCancel()
+		_ = db.Drop(dropCtx)
+		closeClient()
+	})
+	baseMongo := basestore.NewMongo(db)
+	if err := baseMongo.EnsureIndexes(ctx); err != nil {
+		t.Fatalf("ensure base indexes: %v", err)
+	}
+	lefitMongo := mongorepo.NewStore(db)
+	if err := lefitMongo.EnsureIndexes(ctx); err != nil {
+		t.Fatalf("ensure lefit indexes: %v", err)
+	}
+	return baseMongo, lefitMongo
+}
+
 func newFixture(t *testing.T, provider service.PaymentProvider) *fixture {
 	t.Helper()
 	if provider == nil {
@@ -52,9 +85,8 @@ func newFixture(t *testing.T, provider service.PaymentProvider) *fixture {
 	}
 	f := &fixture{now: time.Date(2026, 6, 1, 9, 0, 0, 0, time.UTC)}
 	clock := func() time.Time { return f.now }
-	accounts := basestore.NewMemory()
+	accounts, uow := openTestStores(t)
 	f.accounts = accounts
-	uow := memory.NewStore()
 	objects, err := storage.NewLocal(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -342,14 +374,18 @@ func TestConcurrentCapacityAndOverlapAndIdempotency(t *testing.T) {
 	}
 	wg.Wait()
 	close(overlapErrs)
-	overlapSuccess := 0
+	overlapSuccess, overlapRejected := 0, 0
 	for err := range overlapErrs {
 		if err == nil {
 			overlapSuccess++
+		} else if connect.CodeOf(err) == connect.CodeFailedPrecondition {
+			overlapRejected++
+		} else {
+			t.Fatalf("unexpected overlap error: %v", err)
 		}
 	}
-	if overlapSuccess != 1 {
-		t.Fatalf("expected exactly 1 overlapping booking to succeed, got %d", overlapSuccess)
+	if overlapSuccess != 1 || overlapRejected != 1 {
+		t.Fatalf("expected 1 overlap success and 1 failed_precondition, got %d/%d", overlapSuccess, overlapRejected)
 	}
 }
 

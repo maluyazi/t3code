@@ -181,12 +181,16 @@ func (r *bookingRepo) FindOverlappingBooking(ctx context.Context, accountID stri
 	})
 }
 func (r *bookingRepo) AcquireAccountBookingLock(ctx context.Context, accountID string) error {
+	update := bson.M{"$inc": bson.M{"seq": 1}, "$set": bson.M{"updatedAt": time.Now().UTC()}}
 	_, err := r.db.Collection("lefit_booking_locks").UpdateOne(
 		ctx,
 		bson.M{"_id": accountID},
-		bson.M{"$inc": bson.M{"seq": 1}, "$set": bson.M{"updatedAt": time.Now().UTC()}},
+		update,
 		options.UpdateOne().SetUpsert(true),
 	)
+	if mongo.IsDuplicateKeyError(err) {
+		_, err = r.db.Collection("lefit_booking_locks").UpdateOne(ctx, bson.M{"_id": accountID}, update)
+	}
 	return err
 }
 
