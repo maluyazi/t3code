@@ -1,7 +1,8 @@
-FROM golang:1.25-alpine AS build
+FROM golang:1.25-bookworm AS build
 WORKDIR /src
 
-RUN go install github.com/bufbuild/buf/cmd/buf@v1.61.0 \
+RUN curl -fsSL https://github.com/bufbuild/buf/releases/download/v1.61.0/buf-Linux-x86_64 -o /usr/local/bin/buf \
+  && chmod +x /usr/local/bin/buf \
   && go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.10 \
   && go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.19.1
 

@@ -51,3 +51,7 @@ pnpm build          # production Web assets used by Desktop
 Protobuf sources live in `proto/base` and `proto/lefit`. All generated files (`packages/api/src/gen/`, `infra/go-mongo/gen/`, `services/*/gen/`) are excluded from Git via `.gitignore` and generated automatically in CI (`.github/workflows/ci.yml`).
 
 `base` owns generic shells, Auth, settings, common contracts, and reusable infrastructure (`infra/go-mongo`). `lefit` owns fitness protocols (`proto/lefit`), business core (`packages/lefit-core`), backend service (`services/lefit`), and UI (`apps/*/src/app.config.tsx`). Generic improvements flow one-way from `base` into business branches.
+
+## Cloud deployment
+
+Production deployment architecture, console links, environment variables, and automatic CI/CD details for the `lefit` branch are documented in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
