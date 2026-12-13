@@ -1,0 +1,11 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - services/lefit/Dockerfile
+      - -t
+      - asia-east2-docker.pkg.dev/$PROJECT_ID/pace-fitness/lefit-api:latest
+      - .
+images:
+  - asia-east2-docker.pkg.dev/$PROJECT_ID/pace-fitness/lefit-api:latest
