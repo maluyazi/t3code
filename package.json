@@ -21,6 +21,7 @@
     "test:go": "pnpm --dir infra/go-mongo test:e2e && pnpm --dir services/lefit test:e2e",
     "test:mobile": "pnpm --filter @app/mobile bundle:android && pnpm --filter @app/mobile bundle:ios",
     "generate": "buf generate --path proto/base && buf generate --template buf.gen.lefit.yaml",
+    "generate:web": "buf generate --template buf.gen.web.yaml",
     "format": "prettier --write apps packages e2e scripts package.json tsconfig.json && gofmt -w infra/go-mongo/cmd infra/go-mongo/pkg infra/go-mongo/e2e services/lefit/cmd services/lefit/internal services/lefit/e2e",
     "format:check": "prettier --check apps packages e2e scripts package.json tsconfig.json && buf lint && node scripts/check-gofmt.mjs",
     "check": "pnpm format:check && pnpm typecheck && pnpm test"

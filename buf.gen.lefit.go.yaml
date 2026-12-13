@@ -1,0 +1,12 @@
+version: v2
+inputs:
+  - directory: proto
+    paths:
+      - proto/lefit
+plugins:
+  - local: protoc-gen-go
+    out: services/lefit/gen
+    opt: paths=source_relative
+  - local: protoc-gen-connect-go
+    out: services/lefit/gen
+    opt: paths=source_relative

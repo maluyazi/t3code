@@ -1,15 +1,30 @@
 FROM golang:1.25-alpine AS build
 WORKDIR /src
+
+RUN go install github.com/bufbuild/buf/cmd/buf@v1.61.0 \
+  && go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.10 \
+  && go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.19.1
+
+COPY buf.yaml buf.gen.go.yaml buf.gen.lefit.go.yaml ./
+COPY proto ./proto
 COPY infra/go-mongo ./infra/go-mongo
 COPY services/lefit ./services/lefit
+
+RUN buf generate --template buf.gen.go.yaml \
+  && buf generate --template buf.gen.lefit.go.yaml
+
 WORKDIR /src/services/lefit
 RUN go mod download
 RUN CGO_ENABLED=0 go build -o /out/lefit-server ./cmd/server
 
 FROM alpine:3.21
-RUN adduser -D -u 10001 app
+RUN apk add --no-cache ca-certificates \
+  && adduser -D -u 10001 app \
+  && mkdir -p /data/objects \
+  && chown -R app:app /data/objects
 USER app
 WORKDIR /app
+ENV LOCAL_STORAGE_DIR=/data/objects
 COPY --from=build /out/lefit-server /app/lefit-server
 EXPOSE 8080
 ENTRYPOINT ["/app/lefit-server"]

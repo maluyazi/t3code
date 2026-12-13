@@ -1,0 +1,10 @@
+version: v2
+inputs:
+  - directory: proto
+    paths:
+      - proto/base
+      - proto/lefit
+plugins:
+  - local: protoc-gen-es
+    out: packages/api/src/gen
+    opt: target=ts
