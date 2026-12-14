@@ -213,6 +213,7 @@ func orderMessage(value domain.Order) *paymentv1.MembershipOrder {
 		PaymentProvider:  value.PaymentProvider,
 		PaymentReference: value.PaymentReference,
 		CreatedAt:        timestamppb.New(value.CreatedAt),
+		RefundOwedDays:   int32(value.RefundOwedDays),
 	}
 	if value.PaidAt != nil {
 		msg.PaidAt = timestamppb.New(*value.PaidAt)
@@ -227,7 +228,7 @@ func cardMessage(value domain.Card, now time.Time) *paymentv1.MembershipCard {
 	status := paymentv1.CardStatus_CARD_STATUS_ACTIVE
 	if value.Status == domain.CardRefunded {
 		status = paymentv1.CardStatus_CARD_STATUS_REFUNDED
-	} else if !value.ExpiresAt.After(now) {
+	} else if !value.IsActiveAt(now) {
 		status = paymentv1.CardStatus_CARD_STATUS_EXPIRED
 	}
 	return &paymentv1.MembershipCard{
@@ -237,6 +238,7 @@ func cardMessage(value domain.Card, now time.Time) *paymentv1.MembershipCard {
 		StartsAt:  timestamppb.New(value.StartsAt),
 		ExpiresAt: timestamppb.New(value.ExpiresAt),
 		Status:    status,
+		OwedDays:  int32(value.OwedDays),
 	}
 }
 

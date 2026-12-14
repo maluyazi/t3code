@@ -1,14 +1,18 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { BookingStatus } from "@app/api/lefit/booking/v1/booking_pb.ts";
 import {
   CardStatus,
   OrderStatus,
 } from "@app/api/lefit/payment/v1/payment_pb.ts";
 import {
+  bookingIsCancellable,
   bookingStatusLabel,
   cancellationReasonLabel,
+  cardCoversTime,
+  cardIsActive,
   cardStatusLabel,
   EntryPassController,
   formatDateTime,
@@ -17,20 +21,19 @@ import {
   orderStatusLabel,
   sessionIsBookable,
 } from "@app/lefit-core";
-import type { MobileShellContext } from "./shell/types";
-import { Button, Card, Choice, Empty, Field } from "./shell/ui";
-import { useMobileLeFit, useMobileLeFitState } from "./lefit/context";
+import type { MobileShellContext } from "../shell/types";
+import { Button, Card, Choice, Empty, Field } from "../shell/ui";
+import { useMobileLeFit, useMobileLeFitState } from "./context";
 
-export function Discover({ styles, t }: MobileShellContext) {
+export function Discover({ locale, styles, t }: MobileShellContext) {
   const lefit = useMobileLeFit();
   const state = useMobileLeFitState();
-  const [storeId, setStoreId] = useState("");
+  const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!storeId && state.catalog.stores[0]) {
-      setStoreId(state.catalog.stores[0].id);
-    }
-  }, [state.catalog.stores, storeId]);
+  const storeId =
+    selectedStoreId !== null
+      ? selectedStoreId
+      : (state.catalog.stores[0]?.id ?? "");
 
   const sessions = state.catalog.sessions.filter(
     (session) => !storeId || session.storeId === storeId,
@@ -42,7 +45,7 @@ export function Discover({ styles, t }: MobileShellContext) {
         <Choice
           label={t("selectStore")}
           active={!storeId}
-          onPress={() => setStoreId("")}
+          onPress={() => setSelectedStoreId("")}
           styles={styles}
         />
         {state.catalog.stores.map((store) => (
@@ -50,7 +53,7 @@ export function Discover({ styles, t }: MobileShellContext) {
             key={store.id}
             label={store.name}
             active={storeId === store.id}
-            onPress={() => setStoreId(store.id)}
+            onPress={() => setSelectedStoreId(store.id)}
             styles={styles}
           />
         ))}
@@ -58,45 +61,60 @@ export function Discover({ styles, t }: MobileShellContext) {
       {sessions.length === 0 ? (
         <Empty label={t("noSessions")} styles={styles} />
       ) : (
-        sessions.map((session) => (
-          <Card key={session.id} styles={styles}>
-            <View style={styles.row}>
-              <Text style={styles.cardTitle}>{session.courseName}</Text>
-              <Text style={styles.badge}>
-                {session.bookedCount}/{session.capacity}
+        sessions.map((session) => {
+          const sessionStart = session.startsAt
+            ? timestampDate(session.startsAt)
+            : undefined;
+          const covered = sessionStart
+            ? state.member.cards.some(
+                (card) =>
+                  card.storeId === session.storeId &&
+                  cardCoversTime(card, sessionStart),
+              )
+            : false;
+          return (
+            <Card key={session.id} styles={styles}>
+              <View style={styles.row}>
+                <Text style={styles.cardTitle}>{session.courseName}</Text>
+                <Text style={styles.badge}>
+                  {session.bookedCount}/{session.capacity}
+                </Text>
+              </View>
+              <Text style={styles.subtitle}>
+                {session.storeName} · {session.coachName}
               </Text>
-            </View>
-            <Text style={styles.subtitle}>
-              {session.storeName} · {session.coachName}
-            </Text>
-            <Text style={styles.subtitle}>
-              {formatDateTime(session.startsAt)} —{" "}
-              {formatDateTime(session.endsAt)}
-            </Text>
-            {session.cancelledAt ? (
-              <Text style={styles.danger}>{t("cancelled")}</Text>
-            ) : (
-              <Button
-                label={
-                  session.bookedCount >= session.capacity
-                    ? t("full")
-                    : t("book")
-                }
-                disabled={state.pending || !sessionIsBookable(session)}
-                onPress={() => {
-                  void lefit.book(session.id).catch(() => undefined);
-                }}
-                styles={styles}
-              />
-            )}
-          </Card>
-        ))
+              <Text style={styles.subtitle}>
+                {formatDateTime(session.startsAt, locale)} —{" "}
+                {formatDateTime(session.endsAt, locale)}
+              </Text>
+              <Text style={covered ? styles.success : styles.subtitle}>
+                {covered ? t("active") : t("buyMembership")}
+              </Text>
+              {session.cancelledAt ? (
+                <Text style={styles.danger}>{t("cancelled")}</Text>
+              ) : (
+                <Button
+                  label={
+                    session.bookedCount >= session.capacity
+                      ? t("full")
+                      : t("book")
+                  }
+                  disabled={state.pending || !sessionIsBookable(session)}
+                  onPress={() => {
+                    void lefit.book(session.id).catch(() => undefined);
+                  }}
+                  styles={styles}
+                />
+              )}
+            </Card>
+          );
+        })
       )}
     </>
   );
 }
 
-export function Bookings({ styles, t }: MobileShellContext) {
+export function Bookings({ locale, styles, t }: MobileShellContext) {
   const lefit = useMobileLeFit();
   const state = useMobileLeFitState();
 
@@ -125,10 +143,10 @@ export function Bookings({ styles, t }: MobileShellContext) {
               {booking.storeName} · {booking.coachName}
             </Text>
             <Text style={styles.subtitle}>
-              {formatDateTime(booking.startsAt)}
+              {formatDateTime(booking.startsAt, locale)}
             </Text>
             {reason ? <Text style={styles.subtitle}>{reason}</Text> : null}
-            {booking.status === BookingStatus.BOOKED && (
+            {bookingIsCancellable(booking) && (
               <Button
                 secondary
                 label={t("cancel")}
@@ -146,7 +164,7 @@ export function Bookings({ styles, t }: MobileShellContext) {
   );
 }
 
-export function Membership({ styles, t }: MobileShellContext) {
+export function Membership({ locale, styles, t }: MobileShellContext) {
   const lefit = useMobileLeFit();
   const state = useMobileLeFitState();
 
@@ -169,8 +187,14 @@ export function Membership({ styles, t }: MobileShellContext) {
               </Text>
             </View>
             <Text style={styles.membershipText}>
-              {t("validUntil")} {formatDay(card.expiresAt)}
+              {t("validUntil")} {formatDay(card.expiresAt, locale)}
             </Text>
+            {card.owedDays > 0 && (
+              <Text style={styles.membershipText}>
+                {t("owedDays")}: {card.owedDays}
+                {t("daysUnit")}
+              </Text>
+            )}
           </View>
         </Card>
       ))}
@@ -180,7 +204,8 @@ export function Membership({ styles, t }: MobileShellContext) {
         <Card key={product.id} styles={styles}>
           <Text style={styles.cardTitle}>{product.name}</Text>
           <Text style={styles.subtitle}>
-            {product.storeName} · {product.durationDays}d
+            {product.storeName} · {product.durationDays}
+            {t("daysUnit")}
           </Text>
           <Button
             label={`${t("pay")} · ${formatMoney(product.priceCents)}`}
@@ -189,6 +214,15 @@ export function Membership({ styles, t }: MobileShellContext) {
               void lefit
                 .purchase(product.id, "succeeded")
                 .catch(() => undefined);
+            }}
+            styles={styles}
+          />
+          <Button
+            secondary
+            label={t("simulateFailure")}
+            disabled={state.pending}
+            onPress={() => {
+              void lefit.purchase(product.id, "failed").catch(() => undefined);
             }}
             styles={styles}
           />
@@ -216,15 +250,45 @@ export function Membership({ styles, t }: MobileShellContext) {
             <Text style={styles.subtitle}>
               {order.storeName} · {formatMoney(order.priceCents)}
             </Text>
+            {order.refundOwedDays > 0 && (
+              <Text style={styles.danger}>
+                {t("owedDays")}: {order.refundOwedDays}
+                {t("daysUnit")}
+              </Text>
+            )}
             {order.status === OrderStatus.PENDING && (
-              <Button
-                label={t("pay")}
-                disabled={state.pending}
-                onPress={() => {
-                  void lefit.payPendingOrder(order.id).catch(() => undefined);
-                }}
-                styles={styles}
-              />
+              <>
+                <Button
+                  label={t("pay")}
+                  disabled={state.pending}
+                  onPress={() => {
+                    void lefit
+                      .payPendingOrder(order.id, "succeeded")
+                      .catch(() => undefined);
+                  }}
+                  styles={styles}
+                />
+                <Button
+                  secondary
+                  label={t("simulateFailure")}
+                  disabled={state.pending}
+                  onPress={() => {
+                    void lefit
+                      .payPendingOrder(order.id, "failed")
+                      .catch(() => undefined);
+                  }}
+                  styles={styles}
+                />
+                <Button
+                  secondary
+                  label={t("cancel")}
+                  disabled={state.pending}
+                  onPress={() => {
+                    void lefit.cancelOrder(order.id).catch(() => undefined);
+                  }}
+                  styles={styles}
+                />
+              </>
             )}
           </Card>
         ))
@@ -233,13 +297,11 @@ export function Membership({ styles, t }: MobileShellContext) {
   );
 }
 
-export function EntryPass({ styles, t }: MobileShellContext) {
+export function EntryPass({ locale, styles, t }: MobileShellContext) {
   const lefit = useMobileLeFit();
   const state = useMobileLeFitState();
-  const activeCards = state.member.cards.filter(
-    (card) => card.status === CardStatus.ACTIVE,
-  );
-  const [storeId, setStoreId] = useState("");
+  const activeCards = state.member.cards.filter((card) => cardIsActive(card));
+  const [selectedStoreId, setSelectedStoreId] = useState("");
   const [controller] = useState(() => new EntryPassController(lefit));
   const passState = useSyncExternalStore(
     controller.subscribe,
@@ -247,22 +309,22 @@ export function EntryPass({ styles, t }: MobileShellContext) {
     controller.getState,
   );
 
-  useEffect(() => {
-    if (!storeId && activeCards[0]) {
-      setStoreId(activeCards[0].storeId);
-    }
-  }, [activeCards, storeId]);
+  const effectiveStoreId = activeCards.some(
+    (card) => card.storeId === selectedStoreId,
+  )
+    ? selectedStoreId
+    : (activeCards[0]?.storeId ?? "");
 
   useEffect(() => {
-    controller.start(storeId);
+    controller.start(effectiveStoreId);
     return () => controller.stop();
-  }, [controller, storeId]);
+  }, [controller, effectiveStoreId]);
 
   return (
     <Card styles={styles}>
       <Text style={styles.cardTitle}>
-        {activeCards.find((card) => card.storeId === storeId)?.storeName ??
-          t("entryPass")}
+        {activeCards.find((card) => card.storeId === effectiveStoreId)
+          ?.storeName ?? t("entryPass")}
       </Text>
       {activeCards.length > 1 && (
         <View style={styles.choices}>
@@ -270,8 +332,8 @@ export function EntryPass({ styles, t }: MobileShellContext) {
             <Choice
               key={card.id}
               label={card.storeName}
-              active={storeId === card.storeId}
-              onPress={() => setStoreId(card.storeId)}
+              active={effectiveStoreId === card.storeId}
+              onPress={() => setSelectedStoreId(card.storeId)}
               styles={styles}
             />
           ))}
@@ -283,13 +345,13 @@ export function EntryPass({ styles, t }: MobileShellContext) {
         </View>
       ) : (
         <Empty
-          label={storeId ? t("loading") : t("buyMembership")}
+          label={effectiveStoreId ? t("loading") : t("buyMembership")}
           styles={styles}
         />
       )}
       {passState.expiresAt && (
         <Text style={styles.subtitle}>
-          {t("validUntil")} {passState.expiresAt.toLocaleTimeString()}
+          {t("validUntil")} {passState.expiresAt.toLocaleTimeString(locale)}
         </Text>
       )}
       {passState.error ? (

@@ -55,3 +55,35 @@ export function LeFitErrorBanner() {
     </p>
   );
 }
+
+export function LeFitNoticeBanner() {
+  const { notices, t } = useApp();
+  const items = useSyncExternalStore(
+    notices.subscribe,
+    () => notices.snapshot,
+    () => notices.snapshot,
+  );
+  const unread = items.filter((item) => !item.read);
+  const latest = unread[0];
+  if (!latest) return null;
+
+  return (
+    <div className="notice-banner" aria-live="polite">
+      <div>
+        <strong>{latest.title}</strong>
+        {latest.body ? <span> · {latest.body}</span> : null}
+      </div>
+      <button
+        type="button"
+        className="button ghost"
+        onClick={() => notices.markAllRead()}
+      >
+        {t("dismiss")}
+      </button>
+    </div>
+  );
+}
+
+export function runSafe(action: () => Promise<unknown>) {
+  void action().catch(() => undefined);
+}

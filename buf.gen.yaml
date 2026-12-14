@@ -1,6 +1,8 @@
 version: v2
 inputs:
   - directory: proto
+    paths:
+      - proto/base
 plugins:
   - local: protoc-gen-go
     out: infra/go-mongo/gen

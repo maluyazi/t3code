@@ -10,7 +10,7 @@
 
 ```text
 用户浏览器 / 国内手机（免梯子直连）
-  └─▶ 腾讯云 EdgeOne Pages（项目：anxin-fitness，全球可用区不含中国大陆 / 香港边缘节点）
+  └─▶ 腾讯云 EdgeOne Pages（项目：<EDGEONE_PROJECT>，全球可用区不含中国大陆 / 香港边缘节点）
         ├─ 静态前端：apps/web/dist（React + Vite，VITE_API_URL=/api）
         └─ 边缘转发：edge-functions/api/[[default]].js（把 /api/* 转发至 BACKEND_URL）
               └─▶ Google Cloud Run 香港（asia-east2，服务：pace-fitness-api，Go Connect API）
@@ -30,15 +30,15 @@
 
 | 组件 | 平台 / 位置 | 名称 / 标识 | 访问 / 管理入口 |
 | :--- | :--- | :--- | :--- |
-| **代码仓库** | GitHub | `maluyazi/t3code`（生产分支：`lefit`） | https://github.com/maluyazi/t3code |
-| **前端 + 边缘转发** | 腾讯云 EdgeOne Pages | 项目 `anxin-fitness`（加速区域：全球不含中国大陆） | https://edgeone.ai/pages / https://console.cloud.tencent.com/edgeone/pages |
-| **后端 API（在线地址）** | Google Cloud Run（`asia-east2` 香港） | 服务 `pace-fitness-api` | `https://pace-fitness-api-5cs3gbogjq-df.a.run.app`（及 `https://pace-fitness-api-130002997037.asia-east2.run.app`） |
-| **后端控制台** | Google Cloud Console | Project `gen-lang-client-0770887713`（`Default Gemini Project`） | https://console.cloud.google.com/run/detail/asia-east2/pace-fitness-api/metrics?project=gen-lang-client-0770887713 |
-| **后端构建日志** | Google Cloud Build | 触发器 `rmgpgab-pace-fitness-api-asia-east2-maluyazi-t3code--lefehf`（ID `3ac15c72-9a41-4be1-8dfc-1efeed4001b4`） | https://console.cloud.google.com/cloud-build/builds?project=gen-lang-client-0770887713 |
-| **GCP 结算与赠金** | Google Cloud Billing | `My Billing Account`（`0196CC-FE5BE7-C1F238`，含每月 \$40 开发者赠金 + \$300 迎新赠金） | https://console.cloud.google.com/billing |
+| **代码仓库** | GitHub | `<GITHUB_ORG>/<REPO>`（生产分支：`lefit`） | `https://github.com/<GITHUB_ORG>/<REPO>` |
+| **前端 + 边缘转发** | 腾讯云 EdgeOne Pages | 项目 `<EDGEONE_PROJECT>`（加速区域：全球不含中国大陆） | https://edgeone.ai/pages / https://console.cloud.tencent.com/edgeone/pages |
+| **后端 API（在线地址）** | Google Cloud Run（`asia-east2` 香港） | 服务 `pace-fitness-api` | `https://<CLOUD_RUN_SERVICE_HOST>` |
+| **后端控制台** | Google Cloud Console | Project `<GCP_PROJECT_ID>` | `https://console.cloud.google.com/run/detail/asia-east2/pace-fitness-api/metrics?project=<GCP_PROJECT_ID>` |
+| **后端构建日志** | Google Cloud Build | 触发器 `<CLOUD_BUILD_TRIGGER_NAME>` | `https://console.cloud.google.com/cloud-build/builds?project=<GCP_PROJECT_ID>` |
+| **GCP 结算与赠金** | Google Cloud Billing | `<GCP_BILLING_ACCOUNT>` | https://console.cloud.google.com/billing |
 | **数据库** | MongoDB Atlas（AWS `ap-east-1` 香港） | `Cluster0`（M0 Free），DB `lefit` | https://cloud.mongodb.com/ |
 
-> **前端访问网址**：在 EdgeOne Pages 的 `anxin-fitness` 项目概览 / 域名管理中查看（例如 `https://<your-site>.edgeone.app`）。拿到最终域名后可回填到此处。
+> **前端访问网址**：在 EdgeOne Pages 的项目概览 / 域名管理中查看（例如 `https://<your-site>.edgeone.app`）。真实云资源 ID、域名与连接串仅保存在本地被 `.gitignore` 忽略的 `.env.deploy` 中。
 
 ---
 
@@ -75,21 +75,22 @@ git push origin lefit
 * `ADMIN_EMAIL`：初始运营管理员邮箱（如 `admin@example.test`）
 * `ADMIN_PASSWORD`：初始运营管理员密码（至少 12 位）
 * `PAYMENT_PROVIDER`：`mock`
+* `MOCK_WEBHOOK_SECRET`：（可选）仅当需要启用 `POST /webhooks/payment/mock` 回调端点时配置；未配置时自动禁用该 HTTP 回调入口，仅允许登录态 RPC 模拟支付
 * `CORS_ORIGINS`：`*`（或前端精确域名）
 * `LOCAL_STORAGE_DIR`：Dockerfile 默认已设为 `/data/objects`（容器重启会清空；如需持久化对象存储可改配 `STORAGE_DRIVER=s3` 对接 Cloudflare R2 / S3）
 
-### 腾讯云 EdgeOne Pages（`anxin-fitness`）
+### 腾讯云 EdgeOne Pages
 * `VITE_API_URL`：`/api`
-* `BACKEND_URL`：`https://pace-fitness-api-5cs3gbogjq-df.a.run.app`（末尾不带 `/`）
+* `BACKEND_URL`：`https://<CLOUD_RUN_SERVICE_HOST>`（末尾不带 `/`）
 
 ---
 
 ## 5. 上线验收与常用排查
 
 1. **后端健康检查（需代理）**：
-   `GET https://pace-fitness-api-5cs3gbogjq-df.a.run.app/health` -> 返回 `{"status":"ok"}`
+   `GET https://<CLOUD_RUN_SERVICE_HOST>/health` -> 返回 `{"status":"ok"}`
 2. **国内直连全链路检查（手机关闭代理）**：
-   `GET https://<你的EdgeOne域名>/api/health` -> 返回 `{"status":"ok"}`
+   `GET https://<EDGEONE_SITE_HOST>/api/health` -> 返回 `{"status":"ok"}`
 3. **手动重跑后端部署（仅当需要更新环境变量或手动触发时）**：
    使用本地 `.env.deploy` + `gcloud builds submit --config=services/lefit/cloudbuild.yaml .` + `gcloud run deploy pace-fitness-api ...`。
 4. **若 Cloud Build 报 `COPY buf.yaml: file not found`**：

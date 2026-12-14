@@ -1,8 +1,13 @@
 import { lefitMessages } from "@app/lefit-core";
 import { ProfileScreen, SettingsScreen } from "./shell/AccountScreens";
 import type { MobileAppConfig } from "./shell/types";
-import { AccessControl, Operations, Orders } from "./AdminScreens";
-import { Bookings, Discover, EntryPass, Membership } from "./MemberScreens";
+import { AccessControl, Operations, Orders } from "./lefit/AdminScreens";
+import {
+  Bookings,
+  Discover,
+  EntryPass,
+  Membership,
+} from "./lefit/MemberScreens";
 import { MobileLeFitErrorBanner, MobileLeFitProvider } from "./lefit/context";
 
 export const appConfig: MobileAppConfig = {
@@ -15,18 +20,18 @@ export const appConfig: MobileAppConfig = {
   renderBanner: (ctx) => <MobileLeFitErrorBanner {...ctx} />,
   workspaces: [
     {
-      id: "admin",
-      labelKey: "admin",
-      eyebrow: "PACE · OPERATIONS",
-      defaultPage: "operations",
-      requiredRole: "operations_admin",
-    },
-    {
       id: "member",
       labelKey: "member",
       eyebrow: "PACE · MEMBER",
       defaultPage: "discover",
       requiredRole: "member",
+    },
+    {
+      id: "admin",
+      labelKey: "admin",
+      eyebrow: "PACE · OPERATIONS",
+      defaultPage: "operations",
+      requiredRole: "operations_admin",
     },
   ],
   pages: [

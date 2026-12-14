@@ -47,7 +47,7 @@ func (s *AccessService) CreatePass(ctx context.Context, accountID, storeID strin
 	}
 	now := s.Now().UTC()
 	card, err := s.UOW.Payments().CardByAccountStore(ctx, accountID, storeID)
-	if err != nil || card.Status != domain.CardActive || card.StartsAt.After(now) || card.ExpiresAt.Before(now) {
+	if err != nil || !card.IsActiveAt(now) {
 		return "", domain.Pass{}, domain.FailedPrecondition("an active membership card is required for this store")
 	}
 	expiresAt := now.Add(s.PassTTL)
@@ -106,7 +106,7 @@ func (s *AccessService) VerifyPass(ctx context.Context, token, storeID, deviceNa
 			return err
 		}
 		record.AccountID, record.StoreID = pass.AccountID, pass.StoreID
-		if account, err := s.Accounts.AccountByID(txCtx, pass.AccountID); err == nil {
+		if account, err := s.Accounts.AccountByID(ctx, pass.AccountID); err == nil {
 			record.AccountName = account.DisplayName
 		}
 		if store, err := repos.Catalog().StoreByID(txCtx, pass.StoreID); err == nil {
@@ -118,14 +118,14 @@ func (s *AccessService) VerifyPass(ctx context.Context, token, storeID, deviceNa
 			reason = domain.DenialInvalidPass
 		case storeID != "" && storeID != pass.StoreID:
 			reason = domain.DenialStoreMismatch
-		case !now.Before(pass.ExpiresAt) || now.Unix() >= payload.ExpiresAt:
+		case !now.Before(pass.ExpiresAt):
 			reason = domain.DenialExpired
 		case pass.UsedAt != nil:
 			reason = domain.DenialAlreadyUsed
 		}
 		if reason == domain.DenialNone {
 			card, err := repos.Payments().CardByAccountStore(txCtx, pass.AccountID, pass.StoreID)
-			if err != nil || card.Status != domain.CardActive || card.StartsAt.After(now) || card.ExpiresAt.Before(now) {
+			if err != nil || !card.IsActiveAt(now) {
 				reason = domain.DenialNoValidMembership
 			}
 		}

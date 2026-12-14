@@ -37,6 +37,7 @@ message CreateProductRequest {
   string store_id = 1;
   string name = 2;
   int64 price_cents = 3;
+  // v1 enforces fixed 30-day products while keeping int32 for forward compatibility.
   int32 duration_days = 4;
   string idempotency_key = 5;
 }
@@ -89,6 +90,8 @@ message MembershipOrder {
   google.protobuf.Timestamp created_at = 11;
   google.protobuf.Timestamp paid_at = 12;
   google.protobuf.Timestamp refunded_at = 13;
+  // Days owed to the system when refunding an order whose coverage had already started.
+  int32 refund_owed_days = 14;
 }
 
 message CreateOrderRequest {
@@ -168,6 +171,8 @@ message MembershipCard {
   google.protobuf.Timestamp starts_at = 4;
   google.protobuf.Timestamp expires_at = 5;
   CardStatus status = 6;
+  // Accumulated days owed to the system from refunds issued after coverage took effect.
+  int32 owed_days = 7;
 }
 
 message ListMyCardsRequest {}

@@ -39,12 +39,20 @@ export interface LeFitApi {
     address: string,
     idempotencyKey: string,
   ): Promise<Store>;
+  updateStore(id: string, name: string, address: string): Promise<Store>;
   createCourse(
     name: string,
     description: string,
     coachName: string,
     coachBio: string,
     idempotencyKey: string,
+  ): Promise<Course>;
+  updateCourse(
+    id: string,
+    name: string,
+    description: string,
+    coachName: string,
+    coachBio: string,
   ): Promise<Course>;
   createSession(
     courseId: string,
@@ -61,6 +69,12 @@ export interface LeFitApi {
     priceCents: number,
     idempotencyKey: string,
     durationDays?: number,
+  ): Promise<MembershipProduct>;
+  updateProduct(
+    id: string,
+    name: string,
+    priceCents: number,
+    active: boolean,
   ): Promise<MembershipProduct>;
 
   createBooking(sessionId: string, idempotencyKey: string): Promise<Booking>;
@@ -146,6 +160,11 @@ export class RemoteLeFitApi implements LeFitApi {
     if (!res.store) throw new Error("Missing store in response.");
     return res.store;
   }
+  async updateStore(id: string, name: string, address: string) {
+    const res = await this.booking.updateStore({ id, name, address });
+    if (!res.store) throw new Error("Missing store in response.");
+    return res.store;
+  }
   async createCourse(
     name: string,
     description: string,
@@ -159,6 +178,23 @@ export class RemoteLeFitApi implements LeFitApi {
       coachName,
       coachBio,
       idempotencyKey,
+    });
+    if (!res.course) throw new Error("Missing course in response.");
+    return res.course;
+  }
+  async updateCourse(
+    id: string,
+    name: string,
+    description: string,
+    coachName: string,
+    coachBio: string,
+  ) {
+    const res = await this.booking.updateCourse({
+      id,
+      name,
+      description,
+      coachName,
+      coachBio,
     });
     if (!res.course) throw new Error("Missing course in response.");
     return res.course;
@@ -200,6 +236,21 @@ export class RemoteLeFitApi implements LeFitApi {
       priceCents: BigInt(priceCents),
       durationDays,
       idempotencyKey,
+    });
+    if (!res.product) throw new Error("Missing product in response.");
+    return res.product;
+  }
+  async updateProduct(
+    id: string,
+    name: string,
+    priceCents: number,
+    active: boolean,
+  ) {
+    const res = await this.payment.updateProduct({
+      id,
+      name,
+      priceCents: BigInt(priceCents),
+      active,
     });
     if (!res.product) throw new Error("Missing product in response.");
     return res.product;

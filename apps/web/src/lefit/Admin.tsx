@@ -1,18 +1,23 @@
 import { useState, type FormEvent } from "react";
 import type { VerifyPassResponse } from "@app/api/lefit/access/v1/access_pb.ts";
-import { OrderStatus } from "@app/api/lefit/payment/v1/payment_pb.ts";
+import type { Course, Store } from "@app/api/lefit/booking/v1/booking_pb.ts";
+import {
+  OrderStatus,
+  type MembershipProduct,
+} from "@app/api/lefit/payment/v1/payment_pb.ts";
 import {
   accessDenialReasonLabel,
   formatDateTime,
   formatMoney,
   orderStatusLabel,
+  sessionIsCancellable,
   toDateTimeLocalInput,
 } from "@app/lefit-core";
 import { useApp } from "../state";
-import { useLeFit, useLeFitState } from "./context";
+import { runSafe, useLeFit, useLeFitState } from "./context";
 
 export function Operations() {
-  const { notices, t } = useApp();
+  const { notices, settings, t } = useApp();
   const lefit = useLeFit();
   const state = useLeFitState();
 
@@ -38,6 +43,25 @@ export function Operations() {
   const [productName, setProductName] = useState("");
   const [priceYuan, setPriceYuan] = useState("199");
 
+  const [editingStore, setEditingStore] = useState<{
+    id: string;
+    name: string;
+    address: string;
+  } | null>(null);
+  const [editingCourse, setEditingCourse] = useState<{
+    id: string;
+    name: string;
+    description: string;
+    coachName: string;
+    coachBio: string;
+  } | null>(null);
+  const [editingProduct, setEditingProduct] = useState<{
+    id: string;
+    name: string;
+    priceYuan: string;
+    active: boolean;
+  } | null>(null);
+
   const activeSessionStore =
     sessionStoreId || state.catalog.stores[0]?.id || "";
   const activeSessionCourse =
@@ -45,45 +69,127 @@ export function Operations() {
   const activeProductStore =
     productStoreId || state.catalog.stores[0]?.id || "";
 
-  async function submitStore(event: FormEvent) {
+  function submitStore(event: FormEvent) {
     event.preventDefault();
-    await lefit.createStore(storeName, address);
-    setStoreName("");
-    setAddress("");
-    notices.push(t("createStore"), storeName);
+    const submittedName = storeName;
+    runSafe(async () => {
+      await lefit.createStore(storeName, address);
+      setStoreName("");
+      setAddress("");
+      notices.push(t("createStore"), submittedName);
+    });
   }
 
-  async function submitCourse(event: FormEvent) {
+  function submitCourse(event: FormEvent) {
     event.preventDefault();
-    await lefit.createCourse(courseName, description, coachName, coachBio);
-    setCourseName("");
-    setDescription("");
-    setCoachName("");
-    setCoachBio("");
-    notices.push(t("createCourse"), courseName);
+    const submittedName = courseName;
+    runSafe(async () => {
+      await lefit.createCourse(courseName, description, coachName, coachBio);
+      setCourseName("");
+      setDescription("");
+      setCoachName("");
+      setCoachBio("");
+      notices.push(t("createCourse"), submittedName);
+    });
   }
 
-  async function submitSession(event: FormEvent) {
+  function submitSession(event: FormEvent) {
     event.preventDefault();
-    await lefit.createSession(
-      activeSessionCourse,
-      activeSessionStore,
-      new Date(startsAt),
-      new Date(endsAt),
-      Number(capacity),
-    );
-    notices.push(t("createSession"), t("saved"));
+    runSafe(async () => {
+      await lefit.createSession(
+        activeSessionCourse,
+        activeSessionStore,
+        new Date(startsAt),
+        new Date(endsAt),
+        Number(capacity),
+      );
+      notices.push(t("createSession"), t("saved"));
+    });
   }
 
-  async function submitProduct(event: FormEvent) {
+  function submitProduct(event: FormEvent) {
     event.preventDefault();
-    await lefit.createProduct(
-      activeProductStore,
-      productName,
-      Math.round(Number(priceYuan) * 100),
-    );
-    setProductName("");
-    notices.push(t("createProduct"), productName);
+    const submittedName = productName;
+    runSafe(async () => {
+      await lefit.createProduct(
+        activeProductStore,
+        productName,
+        Math.round(Number(priceYuan) * 100),
+      );
+      setProductName("");
+      notices.push(t("createProduct"), submittedName);
+    });
+  }
+
+  function startEditStore(store: Store) {
+    setEditingStore({
+      id: store.id,
+      name: store.name,
+      address: store.address,
+    });
+  }
+
+  function saveStoreEdit(event: FormEvent) {
+    event.preventDefault();
+    if (!editingStore) return;
+    const draft = editingStore;
+    runSafe(async () => {
+      await lefit.updateStore(draft.id, draft.name, draft.address);
+      setEditingStore(null);
+      notices.push(t("saved"), draft.name);
+    });
+  }
+
+  function startEditCourse(course: Course) {
+    setEditingCourse({
+      id: course.id,
+      name: course.name,
+      description: course.description,
+      coachName: course.coachName,
+      coachBio: course.coachBio,
+    });
+  }
+
+  function saveCourseEdit(event: FormEvent) {
+    event.preventDefault();
+    if (!editingCourse) return;
+    const draft = editingCourse;
+    runSafe(async () => {
+      await lefit.updateCourse(
+        draft.id,
+        draft.name,
+        draft.description,
+        draft.coachName,
+        draft.coachBio,
+      );
+      setEditingCourse(null);
+      notices.push(t("saved"), draft.name);
+    });
+  }
+
+  function startEditProduct(product: MembershipProduct) {
+    setEditingProduct({
+      id: product.id,
+      name: product.name,
+      priceYuan: (Number(product.priceCents) / 100).toFixed(2),
+      active: product.active,
+    });
+  }
+
+  function saveProductEdit(event: FormEvent) {
+    event.preventDefault();
+    if (!editingProduct) return;
+    const draft = editingProduct;
+    runSafe(async () => {
+      await lefit.updateProduct(
+        draft.id,
+        draft.name,
+        Math.round(Number(draft.priceYuan) * 100),
+        draft.active,
+      );
+      setEditingProduct(null);
+      notices.push(t("saved"), draft.name);
+    });
   }
 
   return (
@@ -270,27 +376,319 @@ export function Operations() {
         </button>
       </form>
 
+      {state.catalog.stores.length > 0 && (
+        <section className="card content-card admin-wide">
+          <h2>{t("stores")}</h2>
+          <div className="data-list">
+            {state.catalog.stores.map((store) => (
+              <article className="data-row" key={store.id}>
+                {editingStore?.id === store.id ? (
+                  <form className="inline-edit-form" onSubmit={saveStoreEdit}>
+                    <div className="inline-edit-fields">
+                      <label>
+                        {t("storeName")}
+                        <input
+                          value={editingStore.name}
+                          onChange={(e) =>
+                            setEditingStore({
+                              ...editingStore,
+                              name: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                      <label>
+                        {t("address")}
+                        <input
+                          value={editingStore.address}
+                          onChange={(e) =>
+                            setEditingStore({
+                              ...editingStore,
+                              address: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                    </div>
+                    <div className="data-actions">
+                      <button
+                        className="button primary"
+                        disabled={state.pending}
+                        type="submit"
+                      >
+                        {t("save")}
+                      </button>
+                      <button
+                        className="button ghost"
+                        type="button"
+                        onClick={() => setEditingStore(null)}
+                      >
+                        {t("cancel")}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div className="data-primary">
+                      <strong>{store.name}</strong>
+                      <span>{store.address}</span>
+                    </div>
+                    <button
+                      className="button ghost"
+                      type="button"
+                      disabled={state.pending}
+                      onClick={() => startEditStore(store)}
+                    >
+                      {t("edit")}
+                    </button>
+                  </>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {state.catalog.courses.length > 0 && (
+        <section className="card content-card admin-wide">
+          <h2>{t("courses")}</h2>
+          <div className="data-list">
+            {state.catalog.courses.map((course) => (
+              <article className="data-row" key={course.id}>
+                {editingCourse?.id === course.id ? (
+                  <form className="inline-edit-form" onSubmit={saveCourseEdit}>
+                    <div className="inline-edit-fields">
+                      <label>
+                        {t("courseName")}
+                        <input
+                          value={editingCourse.name}
+                          onChange={(e) =>
+                            setEditingCourse({
+                              ...editingCourse,
+                              name: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                      <label>
+                        {t("description")}
+                        <input
+                          value={editingCourse.description}
+                          onChange={(e) =>
+                            setEditingCourse({
+                              ...editingCourse,
+                              description: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                      <label>
+                        {t("coachName")}
+                        <input
+                          value={editingCourse.coachName}
+                          onChange={(e) =>
+                            setEditingCourse({
+                              ...editingCourse,
+                              coachName: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                      <label>
+                        {t("coachBio")}
+                        <input
+                          value={editingCourse.coachBio}
+                          onChange={(e) =>
+                            setEditingCourse({
+                              ...editingCourse,
+                              coachBio: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                    </div>
+                    <div className="data-actions">
+                      <button
+                        className="button primary"
+                        disabled={state.pending}
+                        type="submit"
+                      >
+                        {t("save")}
+                      </button>
+                      <button
+                        className="button ghost"
+                        type="button"
+                        onClick={() => setEditingCourse(null)}
+                      >
+                        {t("cancel")}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div className="data-primary">
+                      <strong>{course.name}</strong>
+                      <span>
+                        {course.coachName} · {course.description}
+                      </span>
+                    </div>
+                    <button
+                      className="button ghost"
+                      type="button"
+                      disabled={state.pending}
+                      onClick={() => startEditCourse(course)}
+                    >
+                      {t("edit")}
+                    </button>
+                  </>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {state.catalog.products.length > 0 && (
+        <section className="card content-card admin-wide">
+          <h2>{t("products")}</h2>
+          <div className="data-list">
+            {state.catalog.products.map((product) => (
+              <article className="data-row" key={product.id}>
+                {editingProduct?.id === product.id ? (
+                  <form className="inline-edit-form" onSubmit={saveProductEdit}>
+                    <div className="inline-edit-fields">
+                      <label>
+                        {t("productName")}
+                        <input
+                          value={editingProduct.name}
+                          onChange={(e) =>
+                            setEditingProduct({
+                              ...editingProduct,
+                              name: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                      <label>
+                        {t("price")}
+                        <input
+                          type="number"
+                          min={1}
+                          step="0.01"
+                          value={editingProduct.priceYuan}
+                          onChange={(e) =>
+                            setEditingProduct({
+                              ...editingProduct,
+                              priceYuan: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </label>
+                    </div>
+                    <label className="checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={editingProduct.active}
+                        onChange={(e) =>
+                          setEditingProduct({
+                            ...editingProduct,
+                            active: e.target.checked,
+                          })
+                        }
+                      />
+                      {t("activeProduct")}
+                    </label>
+                    <div className="data-actions">
+                      <button
+                        className="button primary"
+                        disabled={state.pending}
+                        type="submit"
+                      >
+                        {t("save")}
+                      </button>
+                      <button
+                        className="button ghost"
+                        type="button"
+                        onClick={() => setEditingProduct(null)}
+                      >
+                        {t("cancel")}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div className="data-primary">
+                      <strong>{product.name}</strong>
+                      <span>
+                        {product.storeName} · {formatMoney(product.priceCents)}{" "}
+                        · {product.durationDays}
+                        {t("daysUnit")}
+                      </span>
+                    </div>
+                    <div className="data-actions">
+                      <span
+                        className={`badge ${product.active ? "success" : "danger"}`}
+                      >
+                        {product.active ? t("activeProduct") : t("inactive")}
+                      </span>
+                      <button
+                        className="button ghost"
+                        type="button"
+                        disabled={state.pending}
+                        onClick={() => startEditProduct(product)}
+                      >
+                        {t("edit")}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="card content-card admin-wide">
-        <h2>{t("discover")}</h2>
+        <h2>{t("sessions")}</h2>
         <div className="data-list">
           {state.catalog.sessions.map((session) => (
             <article className="data-row" key={session.id}>
               <div className="data-primary">
                 <strong>{session.courseName}</strong>
                 <span>
-                  {session.storeName} · {formatDateTime(session.startsAt)} ·{" "}
+                  {session.storeName} ·{" "}
+                  {formatDateTime(session.startsAt, settings.locale)} ·{" "}
                   {session.bookedCount}/{session.capacity}
                 </span>
               </div>
-              {!session.cancelledAt && (
-                <button
-                  className="button ghost"
-                  disabled={state.pending}
-                  onClick={() => void lefit.cancelSession(session.id)}
-                >
-                  {t("cancel")}
-                </button>
-              )}
+              <div className="data-actions">
+                {session.cancelledAt && (
+                  <span className="badge danger">{t("cancelled")}</span>
+                )}
+                {sessionIsCancellable(session) && (
+                  <button
+                    className="button ghost"
+                    type="button"
+                    disabled={state.pending}
+                    onClick={() =>
+                      runSafe(async () => {
+                        await lefit.cancelSession(session.id);
+                        notices.push(t("cancelled"), session.courseName);
+                      })
+                    }
+                  >
+                    {t("cancel")}
+                  </button>
+                )}
+              </div>
             </article>
           ))}
         </div>
@@ -300,13 +698,20 @@ export function Operations() {
 }
 
 export function Orders() {
-  const { t } = useApp();
+  const { notices, t } = useApp();
   const lefit = useLeFit();
   const state = useLeFitState();
 
-  async function refund(orderId: string) {
+  function refund(orderId: string) {
     if (!window.confirm(t("confirmRefund"))) return;
-    await lefit.refundOrder(orderId);
+    runSafe(async () => {
+      const refunded = await lefit.refundOrder(orderId);
+      const detail =
+        refunded.refundOwedDays > 0
+          ? `${t("owedDays")}: ${refunded.refundOwedDays}${t("daysUnit")}`
+          : refunded.productName;
+      notices.push(t("refunded"), detail);
+    });
   }
 
   return (
@@ -319,45 +724,56 @@ export function Orders() {
           <p>{t("noOrders")}</p>
         </div>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>{t("productName")}</th>
-              <th>{t("storeName")}</th>
-              <th>{t("price")}</th>
-              <th>{t("orders")}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {state.admin.orders.map((order) => (
-              <tr key={order.id}>
-                <td>{order.productName}</td>
-                <td>{order.storeName}</td>
-                <td>{formatMoney(order.priceCents)}</td>
-                <td>{orderStatusLabel(order.status, t)}</td>
-                <td>
-                  {order.status === OrderStatus.PAID && (
-                    <button
-                      className="button ghost"
-                      disabled={state.pending}
-                      onClick={() => void refund(order.id)}
-                    >
-                      {t("refund")}
-                    </button>
-                  )}
-                </td>
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>{t("productName")}</th>
+                <th>{t("storeName")}</th>
+                <th>{t("price")}</th>
+                <th>{t("status")}</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {state.admin.orders.map((order) => (
+                <tr key={order.id}>
+                  <td>{order.productName}</td>
+                  <td>{order.storeName}</td>
+                  <td>{formatMoney(order.priceCents)}</td>
+                  <td>
+                    {orderStatusLabel(order.status, t)}
+                    {order.refundOwedDays > 0 && (
+                      <small className="muted">
+                        {t("owedDays")}: {order.refundOwedDays}
+                        {t("daysUnit")}
+                      </small>
+                    )}
+                  </td>
+                  <td>
+                    {order.status === OrderStatus.PAID && (
+                      <button
+                        className="button ghost"
+                        type="button"
+                        disabled={state.pending}
+                        onClick={() => refund(order.id)}
+                      >
+                        {t("refund")}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
 }
 
 export function AccessControl() {
-  const { t } = useApp();
+  const { settings, t } = useApp();
   const lefit = useLeFit();
   const state = useLeFitState();
   const [storeId, setStoreId] = useState("");
@@ -367,10 +783,16 @@ export function AccessControl() {
 
   const selectedStore = storeId || state.catalog.stores[0]?.id || "";
 
-  async function verify(event: FormEvent) {
+  function verify(event: FormEvent) {
     event.preventDefault();
-    const res = await lefit.verifyPass(token.trim(), selectedStore, deviceName);
-    setResult(res);
+    runSafe(async () => {
+      const res = await lefit.verifyPass(
+        token.trim(),
+        selectedStore,
+        deviceName,
+      );
+      setResult(res);
+    });
   }
 
   return (
@@ -400,14 +822,18 @@ export function AccessControl() {
           />
         </label>
         <label>
-          Device
+          {t("device")}
           <input
             value={deviceName}
             onChange={(e) => setDeviceName(e.target.value)}
             required
           />
         </label>
-        <button className="button primary self-start" type="submit">
+        <button
+          className="button primary self-start"
+          disabled={state.pending}
+          type="submit"
+        >
           {t("verify")}
         </button>
         {result && (
@@ -433,7 +859,8 @@ export function AccessControl() {
                   {record.storeName || record.storeId}
                 </strong>
                 <span>
-                  {record.deviceName} · {formatDateTime(record.verifiedAt)}
+                  {record.deviceName} ·{" "}
+                  {formatDateTime(record.verifiedAt, settings.locale)}
                 </span>
               </div>
               <span

@@ -91,6 +91,25 @@ test("full Pace Fitness web journey: catalog -> purchase -> booking -> QR access
     productForm.getByRole("button", { name: "创建", exact: true }),
   ).toBeEnabled();
 
+  // Verify inline Store edit syncs denormalized store name to future sessions & products
+  const storesSection = admin
+    .locator("section")
+    .filter({ has: admin.getByRole("heading", { name: "门店列表" }) });
+  const storeRow = storesSection
+    .locator(".data-row")
+    .filter({ hasText: "E2E 河畔店" });
+  await storeRow.getByRole("button", { name: "编辑", exact: true }).click();
+  const editStoreForm = storesSection.locator("form");
+  await editStoreForm.getByLabel("门店名称").fill("E2E 河畔旗舰店");
+  await editStoreForm
+    .getByRole("button", { name: "保存", exact: true })
+    .click();
+  await expect(
+    admin
+      .locator("section")
+      .filter({ has: admin.getByRole("heading", { name: "场次列表" }) }),
+  ).toContainText("E2E 河畔旗舰店");
+
   // 3. Member signs in, buys membership, books class, generates rotating QR pass
   const memberContext = await browser.newContext();
   const member = await memberContext.newPage();
@@ -110,11 +129,24 @@ test("full Pace Fitness web journey: catalog -> purchase -> booking -> QR access
     .locator(".product-card")
     .filter({ hasText: "E2E 30 天会员卡" });
   await expect(product).toBeVisible();
+  // Simulate a failed payment first -> creates a pending order -> member cancels it
+  await product.getByRole("button", { name: "模拟失败", exact: true }).click();
+  const pendingOrderRow = member
+    .locator(".data-row")
+    .filter({ hasText: "待支付" });
+  await expect(pendingOrderRow).toBeVisible();
+  await pendingOrderRow
+    .getByRole("button", { name: "取消", exact: true })
+    .click();
+  await expect(
+    member.locator(".data-row").filter({ hasText: "已取消" }),
+  ).toBeVisible();
+
   await product
     .getByRole("button", { name: "支付 · ¥199.00", exact: true })
     .click();
   await expect(
-    member.locator(".membership-card").filter({ hasText: "E2E 河畔店" }),
+    member.locator(".membership-card").filter({ hasText: "E2E 河畔旗舰店" }),
   ).toContainText("有效");
 
   await member.getByRole("button", { name: "发现课程", exact: true }).click();
@@ -151,13 +183,23 @@ test("full Pace Fitness web journey: catalog -> purchase -> booking -> QR access
   // 5. Admin issues full refund -> membership revoked & upcoming booking cancelled
   admin.on("dialog", (dialog) => dialog.accept());
   await admin.getByRole("button", { name: "订单管理", exact: true }).click();
-  const orderRow = admin.locator("tr").filter({ hasText: "E2E 30 天会员卡" });
-  await orderRow.getByRole("button", { name: "全额退款", exact: true }).click();
-  await expect(orderRow).toContainText("已退款");
+  const paidOrderRow = admin
+    .locator("tr")
+    .filter({ hasText: "E2E 30 天会员卡" })
+    .filter({ hasText: "已支付" });
+  await paidOrderRow
+    .getByRole("button", { name: "全额退款", exact: true })
+    .click();
+  await expect(
+    admin
+      .locator("tr")
+      .filter({ hasText: "E2E 30 天会员卡" })
+      .filter({ hasText: "已退款" }),
+  ).toContainText("倒欠天数");
 
   await member.getByRole("button", { name: "会员卡", exact: true }).click();
   await expect(
-    member.locator(".membership-card").filter({ hasText: "E2E 河畔店" }),
+    member.locator(".membership-card").filter({ hasText: "E2E 河畔旗舰店" }),
   ).toContainText("已退款");
 
   await member.getByRole("button", { name: "我的预约", exact: true }).click();

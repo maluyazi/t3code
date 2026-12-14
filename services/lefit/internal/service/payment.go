@@ -3,10 +3,13 @@ package service
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
+	"strings"
 	"time"
 
 	"app/services/lefit/internal/domain"
@@ -33,7 +36,9 @@ type PaymentProvider interface {
 	ParseWebhook(r *http.Request) (PaymentWebhookEvent, error)
 }
 
-type MockPaymentProvider struct{}
+type MockPaymentProvider struct {
+	WebhookSecret string
+}
 
 func (MockPaymentProvider) Name() string { return "mock" }
 func (MockPaymentProvider) IsMock() bool { return true }
@@ -48,7 +53,15 @@ func (MockPaymentProvider) CreatePayment(_ context.Context, order domain.Order, 
 	return PaymentIntent{Provider: "mock", Reference: ref, ClientPayload: string(payload)}, nil
 }
 
-func (MockPaymentProvider) ParseWebhook(r *http.Request) (PaymentWebhookEvent, error) {
+func (p MockPaymentProvider) ParseWebhook(r *http.Request) (PaymentWebhookEvent, error) {
+	secret := strings.TrimSpace(p.WebhookSecret)
+	if secret == "" {
+		return PaymentWebhookEvent{}, domain.PermissionDenied("mock webhook endpoint is disabled; configure MOCK_WEBHOOK_SECRET to enable it")
+	}
+	provided := r.Header.Get("X-Webhook-Secret")
+	if subtle.ConstantTimeCompare([]byte(provided), []byte(secret)) != 1 {
+		return PaymentWebhookEvent{}, domain.PermissionDenied("invalid webhook secret")
+	}
 	var body struct {
 		OrderID        string `json:"orderId"`
 		Reference      string `json:"reference"`
@@ -243,12 +256,21 @@ func (s *PaymentService) InitiatePayment(ctx context.Context, accountID, orderID
 	if err != nil {
 		return domain.Order{}, PaymentIntent{}, err
 	}
-	order.PaymentProvider = intent.Provider
-	order.PaymentReference = intent.Reference
-	if err := s.UOW.Payments().UpdateOrder(ctx, order); err != nil {
+	updated, err := s.UOW.Payments().SetOrderPaymentIntent(ctx, order.ID, intent.Provider, intent.Reference)
+	if errors.Is(err, domain.ErrConflict) {
+		latest, lookupErr := s.UOW.Payments().OrderByID(ctx, orderID)
+		if lookupErr != nil {
+			return domain.Order{}, PaymentIntent{}, lookupErr
+		}
+		if latest.Status == domain.OrderPaid {
+			return latest, PaymentIntent{Provider: latest.PaymentProvider, Reference: latest.PaymentReference}, nil
+		}
+		return domain.Order{}, PaymentIntent{}, domain.FailedPrecondition("only pending orders can initiate payment")
+	}
+	if err != nil {
 		return domain.Order{}, PaymentIntent{}, err
 	}
-	return order, intent, nil
+	return updated, intent, nil
 }
 
 func (s *PaymentService) SimulateMockPayment(ctx context.Context, accountID, orderID string, succeeded bool, idempotencyKey string) (domain.Order, error) {
@@ -266,14 +288,19 @@ func (s *PaymentService) SimulateMockPayment(ctx context.Context, accountID, ord
 	if order.AccountID != accountID {
 		return domain.Order{}, domain.NotFound("order not found")
 	}
-	intent, err := s.Provider.CreatePayment(ctx, order, key)
-	if err != nil {
-		return domain.Order{}, err
+	providerName := s.Provider.Name()
+	ref := order.PaymentReference
+	if ref == "" {
+		intent, err := s.Provider.CreatePayment(ctx, order, key)
+		if err != nil {
+			return domain.Order{}, err
+		}
+		providerName, ref = intent.Provider, intent.Reference
 	}
 	return s.HandlePaymentWebhook(ctx, PaymentWebhookEvent{
-		Provider:       intent.Provider,
+		Provider:       providerName,
 		OrderID:        order.ID,
-		Reference:      intent.Reference,
+		Reference:      ref,
 		IdempotencyKey: key,
 		Succeeded:      succeeded,
 	})
@@ -283,13 +310,24 @@ func (s *PaymentService) HandlePaymentWebhook(ctx context.Context, event Payment
 	if event.Provider != s.Provider.Name() {
 		return domain.Order{}, domain.InvalidArgument("payment provider mismatch")
 	}
+	initial, err := s.UOW.Payments().OrderByID(ctx, event.OrderID)
+	if err != nil {
+		return domain.Order{}, err
+	}
 	if !event.Succeeded {
-		return domain.Order{}, domain.FailedPrecondition("payment failed")
+		// Acknowledge failed payment notifications with 200 OK while keeping pending orders payable.
+		return initial, nil
+	}
+	if err := s.UOW.EnsureAccountLock(ctx, initial.AccountID); err != nil {
+		return domain.Order{}, err
 	}
 	var order domain.Order
-	err := s.UOW.Transaction(ctx, func(txCtx context.Context, repos domain.Repositories) error {
+	err = s.UOW.Transaction(ctx, func(txCtx context.Context, repos domain.Repositories) error {
 		current, err := repos.Payments().OrderByID(txCtx, event.OrderID)
 		if err != nil {
+			return err
+		}
+		if err := repos.AcquireAccountLock(txCtx, current.AccountID); err != nil {
 			return err
 		}
 		if current.Status == domain.OrderPaid {
@@ -299,10 +337,15 @@ func (s *PaymentService) HandlePaymentWebhook(ctx context.Context, event Payment
 		if current.Status != domain.OrderPending {
 			return domain.FailedPrecondition("order is no longer payable")
 		}
+		if current.PaymentReference != "" && event.Reference != "" && current.PaymentReference != event.Reference {
+			return domain.InvalidArgument("payment reference mismatch")
+		}
 		now := s.Now().UTC()
 		current.Status = domain.OrderPaid
 		current.PaymentProvider = event.Provider
-		current.PaymentReference = event.Reference
+		if event.Reference != "" {
+			current.PaymentReference = event.Reference
+		}
 		current.PaidAt = &now
 		if err := repos.Payments().UpdateOrder(txCtx, current); err != nil {
 			return err
@@ -325,13 +368,13 @@ func (s *PaymentService) HandlePaymentWebhook(ctx context.Context, event Payment
 		} else if err != nil {
 			return err
 		} else {
-			base := now
-			if card.Status == domain.CardActive && card.ExpiresAt.After(now) {
-				base = card.ExpiresAt
+			if card.IsActiveAt(now) {
+				card.ExpiresAt = card.ExpiresAt.AddDate(0, 0, current.DurationDays)
+			} else {
+				card.StartsAt = now
+				card.ExpiresAt = now.AddDate(0, 0, current.DurationDays)
+				card.Status = domain.CardActive
 			}
-			card.StartsAt = now
-			card.ExpiresAt = base.AddDate(0, 0, current.DurationDays)
-			card.Status = domain.CardActive
 			card.UpdatedAt = now
 			if err := repos.Payments().UpdateCard(txCtx, card); err != nil {
 				return err
@@ -371,10 +414,20 @@ func (s *PaymentService) CancelOrder(ctx context.Context, accountID, orderID str
 }
 
 func (s *PaymentService) RefundOrder(ctx context.Context, orderID string) (domain.Order, error) {
+	initial, err := s.UOW.Payments().OrderByID(ctx, orderID)
+	if err != nil {
+		return domain.Order{}, err
+	}
+	if err := s.UOW.EnsureAccountLock(ctx, initial.AccountID); err != nil {
+		return domain.Order{}, err
+	}
 	var order domain.Order
-	err := s.UOW.Transaction(ctx, func(txCtx context.Context, repos domain.Repositories) error {
+	err = s.UOW.Transaction(ctx, func(txCtx context.Context, repos domain.Repositories) error {
 		current, err := repos.Payments().OrderByID(txCtx, orderID)
 		if err != nil {
+			return err
+		}
+		if err := repos.AcquireAccountLock(txCtx, current.AccountID); err != nil {
 			return err
 		}
 		if current.Status == domain.OrderRefunded {
@@ -385,20 +438,40 @@ func (s *PaymentService) RefundOrder(ctx context.Context, orderID string) (domai
 			return domain.FailedPrecondition("only paid orders can be refunded")
 		}
 		now := s.Now().UTC()
-		current.Status = domain.OrderRefunded
-		current.RefundedAt = &now
-		if err := repos.Payments().UpdateOrder(txCtx, current); err != nil {
-			return err
-		}
+		owedDays := 0
+		var updatedCard *domain.Card
 		card, err := repos.Payments().CardByAccountStore(txCtx, current.AccountID, current.StoreID)
 		if err == nil {
-			card.Status = domain.CardRefunded
-			card.ExpiresAt = now
-			card.UpdatedAt = now
+			deductedExpiresAt := card.ExpiresAt.AddDate(0, 0, -current.DurationDays)
+			if card.Status == domain.CardActive && deductedExpiresAt.After(now) {
+				// Deduct this order's days from the extended expiry; remaining active days stay valid.
+				card.ExpiresAt = deductedExpiresAt
+				card.UpdatedAt = now
+			} else {
+				// Coverage for this order has already taken effect (or card already terminated):
+				// immediately revoke remaining access and record owed days.
+				if now.After(deductedExpiresAt) {
+					owedDays = int(math.Ceil(now.Sub(deductedExpiresAt).Hours() / 24))
+					if owedDays > current.DurationDays {
+						owedDays = current.DurationDays
+					}
+				}
+				card.Status = domain.CardRefunded
+				card.ExpiresAt = now
+				card.OwedDays += owedDays
+				card.UpdatedAt = now
+			}
 			if err := repos.Payments().UpdateCard(txCtx, card); err != nil {
 				return err
 			}
+			updatedCard = &card
 		} else if !errors.Is(err, domain.ErrNotFound) {
+			return err
+		}
+		current.Status = domain.OrderRefunded
+		current.RefundedAt = &now
+		current.RefundOwedDays = owedDays
+		if err := repos.Payments().UpdateOrder(txCtx, current); err != nil {
 			return err
 		}
 		bookings, err := repos.Bookings().ActiveBookingsByAccountStore(txCtx, current.AccountID, current.StoreID)
@@ -407,6 +480,9 @@ func (s *PaymentService) RefundOrder(ctx context.Context, orderID string) (domai
 		}
 		for _, booking := range bookings {
 			if !booking.StartsAt.After(now) {
+				continue
+			}
+			if updatedCard != nil && updatedCard.IsActiveAt(booking.StartsAt) {
 				continue
 			}
 			booking.Status = domain.BookingCancelled

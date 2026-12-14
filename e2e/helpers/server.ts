@@ -31,6 +31,13 @@ export function buildLefitServerBinary(): string {
     );
   }
   cachedServerBinary = binaryPath;
+  process.once("exit", () => {
+    try {
+      fs.rmSync(binaryPath, { force: true });
+    } catch {
+      // best-effort cleanup
+    }
+  });
   return binaryPath;
 }
 
@@ -121,8 +128,13 @@ export async function startWebDistServer(
     const pathname = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
     const target = pathname === "/" ? "/index.html" : pathname;
     const candidate = path.resolve(distDir, `.${target}`);
+    const relative = path.relative(distDir, candidate);
+    const isInsideDist =
+      relative !== "" &&
+      !relative.startsWith("..") &&
+      !path.isAbsolute(relative);
     const filePath =
-      candidate.startsWith(distDir) && fs.existsSync(candidate)
+      isInsideDist && fs.existsSync(candidate)
         ? candidate
         : path.join(distDir, "index.html");
     const ext = path.extname(filePath);

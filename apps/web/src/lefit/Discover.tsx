@@ -1,32 +1,33 @@
-import { useEffect, useState } from "react";
-import { CardStatus } from "@app/api/lefit/payment/v1/payment_pb.ts";
+import { useState } from "react";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
 import {
+  cardCoversTime,
   formatDateTime,
-  formatMoney,
   sessionIsBookable,
 } from "@app/lefit-core";
 import { useApp } from "../state";
-import { useLeFit, useLeFitState } from "./context";
+import { runSafe, useLeFit, useLeFitState } from "./context";
 
 export function Discover() {
-  const { notices, t } = useApp();
+  const { notices, settings, t } = useApp();
   const lefit = useLeFit();
   const state = useLeFitState();
-  const [storeId, setStoreId] = useState("");
+  const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!storeId && state.catalog.stores[0]) {
-      setStoreId(state.catalog.stores[0].id);
-    }
-  }, [state.catalog.stores, storeId]);
+  const storeId =
+    selectedStoreId !== null
+      ? selectedStoreId
+      : (state.catalog.stores[0]?.id ?? "");
 
   const sessions = state.catalog.sessions.filter(
     (session) => !storeId || session.storeId === storeId,
   );
 
-  async function book(sessionId: string) {
-    await lefit.book(sessionId);
-    notices.push(t("booked"), t("bookings"));
+  function book(sessionId: string) {
+    runSafe(async () => {
+      await lefit.book(sessionId);
+      notices.push(t("booked"), t("bookings"));
+    });
   }
 
   return (
@@ -35,7 +36,7 @@ export function Discover() {
         <select
           aria-label={t("selectStore")}
           value={storeId}
-          onChange={(event) => setStoreId(event.target.value)}
+          onChange={(event) => setSelectedStoreId(event.target.value)}
         >
           <option value="">{t("selectStore")}</option>
           {state.catalog.stores.map((store) => (
@@ -53,16 +54,23 @@ export function Discover() {
       ) : (
         <div className="session-grid">
           {sessions.map((session) => {
-            const card = state.member.cards.find(
-              (item) =>
-                item.storeId === session.storeId &&
-                item.status === CardStatus.ACTIVE,
-            );
+            const sessionStart = session.startsAt
+              ? timestampDate(session.startsAt)
+              : undefined;
+            const covered = sessionStart
+              ? state.member.cards.some(
+                  (item) =>
+                    item.storeId === session.storeId &&
+                    cardCoversTime(item, sessionStart),
+                )
+              : false;
             return (
               <article className="card session-card" key={session.id}>
                 <div className="session-time">
-                  <strong>{formatDateTime(session.startsAt)}</strong>
-                  <span>{formatDateTime(session.endsAt)}</span>
+                  <strong>
+                    {formatDateTime(session.startsAt, settings.locale)}
+                  </strong>
+                  <span>{formatDateTime(session.endsAt, settings.locale)}</span>
                 </div>
                 <div className="session-body">
                   <div className="section-heading">
@@ -81,11 +89,12 @@ export function Discover() {
                     </span>
                   </div>
                   <div className="session-footer">
-                    <span>{card ? t("active") : t("buyMembership")}</span>
+                    <span>{covered ? t("active") : t("buyMembership")}</span>
                     <button
                       className="button primary"
+                      type="button"
                       disabled={!sessionIsBookable(session) || state.pending}
-                      onClick={() => void book(session.id)}
+                      onClick={() => book(session.id)}
                     >
                       {session.bookedCount >= session.capacity
                         ? t("full")
@@ -97,17 +106,6 @@ export function Discover() {
             );
           })}
         </div>
-      )}
-      {state.catalog.products.length > 0 && (
-        <p className="subtle-note">
-          {formatMoney(
-            Math.min(
-              ...state.catalog.products.map((product) =>
-                Number(product.priceCents),
-              ),
-            ),
-          )}
-        </p>
       )}
     </>
   );

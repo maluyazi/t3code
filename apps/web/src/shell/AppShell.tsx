@@ -18,48 +18,17 @@ export function AppShell() {
     return matched.length > 0 ? matched : [config.workspaces[0]!];
   }, [account, config.workspaces]);
 
-  const [workspaceId, setWorkspaceId] = useState<string | undefined>(
-    availableWorkspaces[0]?.id,
-  );
-  const [pageId, setPageId] = useState<string>(
-    availableWorkspaces[0]?.defaultPage ?? config.pages[0]?.id ?? "profile",
-  );
+  const [nav, setNav] = useState<{
+    accountId?: string | undefined;
+    workspaceId?: string | undefined;
+    pageId?: string | undefined;
+  }>({});
 
-  useEffect(() => {
-    if (!account) return;
-    const preferred =
-      availableWorkspaces.find((item) => item.id === workspaceId) ??
-      availableWorkspaces[0];
-    setWorkspaceId(preferred?.id);
-    setPageId(preferred?.defaultPage ?? config.pages[0]?.id ?? "profile");
-  }, [account?.id]);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey && event.key === ",") {
-        event.preventDefault();
-        setPageId("settings");
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  const navigation = useMemo(
-    () => ({
-      workspaceId,
-      pageId,
-      setWorkspace(nextId: string) {
-        const target = availableWorkspaces.find((item) => item.id === nextId);
-        setWorkspaceId(nextId);
-        if (target) setPageId(target.defaultPage);
-      },
-      setPage(nextPageId: string) {
-        setPageId(nextPageId);
-      },
-    }),
-    [availableWorkspaces, pageId, workspaceId],
-  );
+  const scopedNav = nav.accountId === account?.id ? nav : {};
+  const activeWorkspace =
+    availableWorkspaces.find((item) => item.id === scopedNav.workspaceId) ??
+    availableWorkspaces[0];
+  const workspaceId = activeWorkspace?.id;
 
   const visiblePages = useMemo(
     () =>
@@ -69,11 +38,53 @@ export function AppShell() {
     [config.pages, workspaceId],
   );
 
-  const activeWorkspace = availableWorkspaces.find(
-    (item) => item.id === workspaceId,
-  );
   const activePage =
-    visiblePages.find((item) => item.id === pageId) ?? visiblePages[0];
+    visiblePages.find((item) => item.id === scopedNav.pageId) ??
+    visiblePages.find((item) => item.id === activeWorkspace?.defaultPage) ??
+    visiblePages[0];
+  const pageId =
+    activePage?.id ??
+    activeWorkspace?.defaultPage ??
+    config.pages[0]?.id ??
+    "profile";
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === ",") {
+        event.preventDefault();
+        setNav((prev) => ({
+          ...prev,
+          accountId: account?.id,
+          pageId: "settings",
+        }));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [account?.id]);
+
+  const navigation = useMemo(
+    () => ({
+      workspaceId,
+      pageId,
+      setWorkspace(nextId: string) {
+        const target = availableWorkspaces.find((item) => item.id === nextId);
+        setNav({
+          accountId: account?.id,
+          workspaceId: nextId,
+          pageId: target?.defaultPage ?? pageId,
+        });
+      },
+      setPage(nextPageId: string) {
+        setNav({
+          accountId: account?.id,
+          workspaceId,
+          pageId: nextPageId,
+        });
+      },
+    }),
+    [account?.id, availableWorkspaces, pageId, workspaceId],
+  );
 
   const ExtraProvider = config.extraProvider;
   const content = (
@@ -110,7 +121,7 @@ export function AppShell() {
                   key={item.id}
                   className={`nav-item ${item.id === activePage?.id ? "active" : ""}`}
                   aria-current={item.id === activePage?.id ? "page" : undefined}
-                  onClick={() => setPageId(item.id)}
+                  onClick={() => navigation.setPage(item.id)}
                 >
                   <span aria-hidden>{item.icon}</span>
                   {t(item.labelKey)}

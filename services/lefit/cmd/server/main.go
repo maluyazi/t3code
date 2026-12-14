@@ -68,7 +68,7 @@ func run() error {
 	handler := server.NewHandler(
 		accounts,
 		objects,
-		auth.DevelopmentCodes{Code: code},
+		nil,
 		origins,
 		server.WithAuthService(authSvc),
 		server.WithConnectRoutes(func(mux *http.ServeMux, opts ...connect.HandlerOption) {
@@ -114,7 +114,7 @@ func openStores(ctx context.Context) (basestore.Store, domain.UnitOfWork, func()
 func openPaymentProvider() service.PaymentProvider {
 	switch strings.ToLower(strings.TrimSpace(server.Env("PAYMENT_PROVIDER", "mock"))) {
 	case "mock":
-		return service.MockPaymentProvider{}
+		return service.MockPaymentProvider{WebhookSecret: os.Getenv("MOCK_WEBHOOK_SECRET")}
 	case "wechat":
 		return service.UnconfiguredPaymentProvider{ProviderName: "wechat"}
 	default:

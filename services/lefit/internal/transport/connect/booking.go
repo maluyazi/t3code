@@ -240,11 +240,14 @@ func sessionMessage(value domain.ClassSession) *bookingv1.ClassSession {
 	return msg
 }
 func bookingMessage(value domain.Booking, now time.Time) *bookingv1.Booking {
-	status := bookingv1.BookingStatus_BOOKING_STATUS_BOOKED
-	if value.Status == domain.BookingCancelled {
+	var status bookingv1.BookingStatus
+	switch value.EffectiveStatus(now) {
+	case domain.BookingCancelled:
 		status = bookingv1.BookingStatus_BOOKING_STATUS_CANCELLED
-	} else if !value.EndsAt.After(now) {
+	case domain.BookingCompleted:
 		status = bookingv1.BookingStatus_BOOKING_STATUS_COMPLETED
+	default:
+		status = bookingv1.BookingStatus_BOOKING_STATUS_BOOKED
 	}
 	msg := &bookingv1.Booking{
 		Id:                 value.ID,

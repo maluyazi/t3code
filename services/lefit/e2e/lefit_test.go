@@ -78,10 +78,12 @@ func openTestStores(t *testing.T) (basestore.Store, domain.UnitOfWork) {
 	return baseMongo, lefitMongo
 }
 
+const testWebhookSecret = "test-mock-webhook-secret"
+
 func newFixture(t *testing.T, provider service.PaymentProvider) *fixture {
 	t.Helper()
 	if provider == nil {
-		provider = service.MockPaymentProvider{}
+		provider = service.MockPaymentProvider{WebhookSecret: testWebhookSecret}
 	}
 	f := &fixture{now: time.Date(2026, 6, 1, 9, 0, 0, 0, time.UTC)}
 	clock := func() time.Time { return f.now }
@@ -113,7 +115,7 @@ func newFixture(t *testing.T, provider service.PaymentProvider) *fixture {
 	handler := server.NewHandler(
 		accounts,
 		objects,
-		auth.DevelopmentCodes{Code: "123456"},
+		nil,
 		[]string{"*"},
 		server.WithClock(clock),
 		server.WithAuthService(authSvc),
@@ -227,7 +229,13 @@ func (f *fixture) purchaseViaWebhook(t *testing.T, token, productID, key string)
 		"idempotencyKey": "hook-" + key,
 		"outcome":        "succeeded",
 	})
-	resp, err := f.server.Client().Post(f.server.URL+"/webhooks/payment/mock", "application/json", bytes.NewReader(payload))
+	req, err := http.NewRequest(http.MethodPost, f.server.URL+"/webhooks/payment/mock", bytes.NewReader(payload))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("content-type", "application/json")
+	req.Header.Set("X-Webhook-Secret", testWebhookSecret)
+	resp, err := f.server.Client().Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,6 +252,8 @@ func TestFullBusinessLifecycle(t *testing.T) {
 	storeID, courseID, productID := f.createCatalog(t)
 	s1 := f.createSession(t, storeID, courseID, f.now.Add(2*time.Hour), 2)
 	sOverlap := f.createSession(t, storeID, courseID, f.now.Add(2*time.Hour+30*time.Minute), 2)
+	sLater := f.createSession(t, storeID, courseID, f.now.AddDate(0, 0, 40), 2)
+	sMid := f.createSession(t, storeID, courseID, f.now.AddDate(0, 0, 10), 2)
 	member := f.memberToken(t, "13800138000")
 
 	// Booking without membership fails
@@ -275,9 +285,19 @@ func TestFullBusinessLifecycle(t *testing.T) {
 		t.Fatalf("expected 60-day extended card, got %#v (%v)", cards.Msg.Cards, err)
 	}
 
-	// Book class and reject overlapping class
+	// Book classes across both 30-day windows and reject overlapping class
 	if _, err := f.booking.CreateBooking(ctx, authorized(connect.NewRequest(&bookingv1.CreateBookingRequest{
 		SessionId: s1, IdempotencyKey: "book-s1-00001",
+	}), member)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.booking.CreateBooking(ctx, authorized(connect.NewRequest(&bookingv1.CreateBookingRequest{
+		SessionId: sMid, IdempotencyKey: "book-smid-0001",
+	}), member)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.booking.CreateBooking(ctx, authorized(connect.NewRequest(&bookingv1.CreateBookingRequest{
+		SessionId: sLater, IdempotencyKey: "book-slater-01",
 	}), member)); err != nil {
 		t.Fatal(err)
 	}
@@ -305,15 +325,142 @@ func TestFullBusinessLifecycle(t *testing.T) {
 		t.Fatalf("expected ALREADY_USED denial, got %#v (%v)", verify2, err)
 	}
 
-	// Refund cancels future bookings with typed reason MEMBERSHIP_REFUND
-	if _, err := f.payment.RefundOrder(ctx, authorized(connect.NewRequest(&paymentv1.RefundOrderRequest{
-		OrderId: orderID, IdempotencyKey: "refund-00001",
-	}), f.adminToken)); err != nil {
-		t.Fatal(err)
+	// Refund 1 of 2 orders deducts 30 days: card remains active (30d left), only sLater (>30d) is cancelled.
+	f.now = f.now.AddDate(0, 0, 3)
+	refund1, err := f.payment.RefundOrder(ctx, authorized(connect.NewRequest(&paymentv1.RefundOrderRequest{
+		OrderId: order2.Msg.Order.Id, IdempotencyKey: "refund-00001",
+	}), f.adminToken))
+	if err != nil || refund1.Msg.Order.RefundOwedDays != 0 {
+		t.Fatalf("expected 0 owed days when 30d remain after deduction, got %#v (%v)", refund1, err)
+	}
+	cardsAfter1, err := f.payment.ListMyCards(ctx, authorized(connect.NewRequest(&paymentv1.ListMyCardsRequest{}), member))
+	if err != nil || len(cardsAfter1.Msg.Cards) != 1 || cardsAfter1.Msg.Cards[0].Status != paymentv1.CardStatus_CARD_STATUS_ACTIVE {
+		t.Fatalf("expected active card after refunding 1 of 2 orders, got %#v (%v)", cardsAfter1, err)
+	}
+
+	// Refund the remaining active order after 3 days of usage: terminates card, records 3 owed days, cancels sMid.
+	refund2, err := f.payment.RefundOrder(ctx, authorized(connect.NewRequest(&paymentv1.RefundOrderRequest{
+		OrderId: orderID, IdempotencyKey: "refund-00002",
+	}), f.adminToken))
+	if err != nil || refund2.Msg.Order.RefundOwedDays != 3 {
+		t.Fatalf("expected 3 owed days after refunding active order on day 3, got %#v (%v)", refund2, err)
+	}
+	cardsAfter2, err := f.payment.ListMyCards(ctx, authorized(connect.NewRequest(&paymentv1.ListMyCardsRequest{}), member))
+	if err != nil || len(cardsAfter2.Msg.Cards) != 1 || cardsAfter2.Msg.Cards[0].Status != paymentv1.CardStatus_CARD_STATUS_REFUNDED || cardsAfter2.Msg.Cards[0].OwedDays != 3 {
+		t.Fatalf("expected refunded card with 3 owed days, got %#v (%v)", cardsAfter2, err)
 	}
 	myBookings, err := f.booking.ListMyBookings(ctx, authorized(connect.NewRequest(&bookingv1.ListMyBookingsRequest{}), member))
-	if err != nil || len(myBookings.Msg.Bookings) != 1 || myBookings.Msg.Bookings[0].CancellationReason != bookingv1.CancellationReason_CANCELLATION_REASON_MEMBERSHIP_REFUND {
-		t.Fatalf("expected MEMBERSHIP_REFUND cancellation, got %#v (%v)", myBookings.Msg.Bookings, err)
+	if err != nil || len(myBookings.Msg.Bookings) != 3 {
+		t.Fatalf("expected 3 bookings, got %#v (%v)", myBookings, err)
+	}
+	bySession := map[string]*bookingv1.Booking{}
+	for _, b := range myBookings.Msg.Bookings {
+		bySession[b.SessionId] = b
+	}
+	if bySession[s1].Status != bookingv1.BookingStatus_BOOKING_STATUS_COMPLETED {
+		t.Fatalf("expected past s1 booking to remain completed, got %v", bySession[s1].Status)
+	}
+	if bySession[sMid].CancellationReason != bookingv1.CancellationReason_CANCELLATION_REASON_MEMBERSHIP_REFUND {
+		t.Fatalf("expected sMid cancelled by MEMBERSHIP_REFUND, got %v", bySession[sMid].CancellationReason)
+	}
+	if bySession[sLater].CancellationReason != bookingv1.CancellationReason_CANCELLATION_REASON_MEMBERSHIP_REFUND {
+		t.Fatalf("expected sLater cancelled by MEMBERSHIP_REFUND, got %v", bySession[sLater].CancellationReason)
+	}
+}
+
+func TestWebhookSecurityAndFailedAck(t *testing.T) {
+	ctx := context.Background()
+	// 1) Disabled when secret is empty
+	fDisabled := newFixture(t, service.MockPaymentProvider{})
+	payload, _ := json.Marshal(map[string]string{
+		"orderId": "ord-1", "outcome": "succeeded",
+	})
+	resp, err := fDisabled.server.Client().Post(fDisabled.server.URL+"/webhooks/payment/mock", "application/json", bytes.NewReader(payload))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 when MOCK_WEBHOOK_SECRET is unset, got %d", resp.StatusCode)
+	}
+
+	// 2) Wrong secret is rejected; valid secret with outcome=failed returns 200 ACK while keeping order pending
+	f := newFixture(t, nil)
+	_, _, productID := f.createCatalog(t)
+	member := f.memberToken(t, "13700137000")
+	ord, err := f.payment.CreateOrder(ctx, authorized(connect.NewRequest(&paymentv1.CreateOrderRequest{
+		ProductId: productID, IdempotencyKey: "ord-fail-01",
+	}), member))
+	if err != nil {
+		t.Fatal(err)
+	}
+	failPayload, _ := json.Marshal(map[string]string{
+		"orderId": ord.Msg.Order.Id, "outcome": "failed",
+	})
+	badReq, _ := http.NewRequest(http.MethodPost, f.server.URL+"/webhooks/payment/mock", bytes.NewReader(failPayload))
+	badReq.Header.Set("X-Webhook-Secret", "wrong-secret")
+	badResp, err := f.server.Client().Do(badReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = badResp.Body.Close()
+	if badResp.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 for wrong secret, got %d", badResp.StatusCode)
+	}
+
+	okReq, _ := http.NewRequest(http.MethodPost, f.server.URL+"/webhooks/payment/mock", bytes.NewReader(failPayload))
+	okReq.Header.Set("X-Webhook-Secret", testWebhookSecret)
+	okResp, err := f.server.Client().Do(okReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = okResp.Body.Close()
+	if okResp.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 ACK for failed payment webhook, got %d", okResp.StatusCode)
+	}
+	orders, err := f.payment.ListMyOrders(ctx, authorized(connect.NewRequest(&paymentv1.ListMyOrdersRequest{}), member))
+	if err != nil || len(orders.Msg.Orders) != 1 || orders.Msg.Orders[0].Status != paymentv1.OrderStatus_ORDER_STATUS_PENDING {
+		t.Fatalf("expected pending order after failed webhook, got %#v (%v)", orders, err)
+	}
+}
+
+func TestConcurrentRefundAndBookingSerialization(t *testing.T) {
+	ctx := context.Background()
+	f := newFixture(t, nil)
+	storeID, courseID, productID := f.createCatalog(t)
+	sessionID := f.createSession(t, storeID, courseID, f.now.Add(4*time.Hour), 10)
+	member := f.memberToken(t, "13500135000")
+	orderID := f.purchaseViaWebhook(t, member, productID, "race-refund-01")
+
+	var wg sync.WaitGroup
+	wg.Add(2)
+	var refundErr, bookErr error
+	go func() {
+		defer wg.Done()
+		_, refundErr = f.payment.RefundOrder(ctx, authorized(connect.NewRequest(&paymentv1.RefundOrderRequest{
+			OrderId: orderID, IdempotencyKey: "race-ref-01",
+		}), f.adminToken))
+	}()
+	go func() {
+		defer wg.Done()
+		_, bookErr = f.booking.CreateBooking(ctx, authorized(connect.NewRequest(&bookingv1.CreateBookingRequest{
+			SessionId: sessionID, IdempotencyKey: "race-book-01",
+		}), member))
+	}()
+	wg.Wait()
+	if refundErr != nil {
+		t.Fatalf("refund should succeed, got %v", refundErr)
+	}
+	// Regardless of execution order, after refund completes there must be NO active booked future booking!
+	_ = bookErr
+	bookings, err := f.booking.ListMyBookings(ctx, authorized(connect.NewRequest(&bookingv1.ListMyBookingsRequest{}), member))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, b := range bookings.Msg.Bookings {
+		if b.Status == bookingv1.BookingStatus_BOOKING_STATUS_BOOKED {
+			t.Fatalf("write skew detected: refunded member still has active booking %#v", b)
+		}
 	}
 }
 

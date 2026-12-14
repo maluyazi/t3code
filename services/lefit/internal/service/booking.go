@@ -62,15 +62,33 @@ func (s *BookingService) UpdateStore(ctx context.Context, id, name, address stri
 	if err != nil {
 		return domain.Store{}, err
 	}
-	current, err := s.UOW.Catalog().StoreByID(ctx, id)
-	if err != nil {
-		return domain.Store{}, err
-	}
-	current.Name, current.Address = name, address
-	if err := s.UOW.Catalog().UpdateStore(ctx, current); err != nil {
-		return domain.Store{}, err
-	}
-	return current, nil
+	var updated domain.Store
+	err = s.UOW.Transaction(ctx, func(txCtx context.Context, repos domain.Repositories) error {
+		current, err := repos.Catalog().StoreByID(txCtx, id)
+		if err != nil {
+			return err
+		}
+		nameChanged := current.Name != name
+		current.Name, current.Address = name, address
+		if err := repos.Catalog().UpdateStore(txCtx, current); err != nil {
+			return err
+		}
+		if nameChanged {
+			now := s.Now().UTC()
+			if err := repos.Catalog().SyncStoreNameInFutureSessions(txCtx, current.ID, current.Name, now); err != nil {
+				return err
+			}
+			if err := repos.Bookings().SyncStoreNameInFutureBookings(txCtx, current.ID, current.Name, now); err != nil {
+				return err
+			}
+			if err := repos.Payments().SyncStoreNameInProductsAndCards(txCtx, current.ID, current.Name); err != nil {
+				return err
+			}
+		}
+		updated = current
+		return nil
+	})
+	return updated, err
 }
 
 func (s *BookingService) ListCourses(ctx context.Context, page domain.Page) ([]domain.Course, error) {
@@ -107,20 +125,36 @@ func (s *BookingService) CreateCourse(ctx context.Context, name, description, co
 }
 
 func (s *BookingService) UpdateCourse(ctx context.Context, id, name, description, coachName, coachBio string) (domain.Course, error) {
-	updated, err := validateCourse(name, description, coachName, coachBio)
+	validated, err := validateCourse(name, description, coachName, coachBio)
 	if err != nil {
 		return domain.Course{}, err
 	}
-	current, err := s.UOW.Catalog().CourseByID(ctx, id)
-	if err != nil {
-		return domain.Course{}, err
-	}
-	updated.ID = current.ID
-	updated.IdempotencyKey = current.IdempotencyKey
-	if err := s.UOW.Catalog().UpdateCourse(ctx, updated); err != nil {
-		return domain.Course{}, err
-	}
-	return updated, nil
+	var updated domain.Course
+	err = s.UOW.Transaction(ctx, func(txCtx context.Context, repos domain.Repositories) error {
+		current, err := repos.Catalog().CourseByID(txCtx, id)
+		if err != nil {
+			return err
+		}
+		displayChanged := current.Name != validated.Name || current.CoachName != validated.CoachName
+		validated.ID = current.ID
+		validated.IdempotencyKey = current.IdempotencyKey
+		if err := repos.Catalog().UpdateCourse(txCtx, validated); err != nil {
+			return err
+		}
+		if displayChanged {
+			now := s.Now().UTC()
+			sessionIDs, err := repos.Catalog().SyncCourseInFutureSessions(txCtx, validated.ID, validated.Name, validated.CoachName, now)
+			if err != nil {
+				return err
+			}
+			if err := repos.Bookings().SyncCourseInFutureBookings(txCtx, sessionIDs, validated.Name, validated.CoachName, now); err != nil {
+				return err
+			}
+		}
+		updated = validated
+		return nil
+	})
+	return updated, err
 }
 
 func (s *BookingService) ListSessions(ctx context.Context, storeID string, from time.Time, page domain.Page) ([]domain.ClassSession, error) {
@@ -191,6 +225,9 @@ func (s *BookingService) CancelSession(ctx context.Context, sessionID string) (d
 			return nil
 		}
 		now := s.Now().UTC()
+		if !current.IsCancellable(now) {
+			return domain.FailedPrecondition("cannot cancel a class session that has already started")
+		}
 		current.CancelledAt = &now
 		if err := repos.Catalog().UpdateSession(txCtx, current); err != nil {
 			return err
@@ -221,6 +258,9 @@ func (s *BookingService) CreateBooking(ctx context.Context, accountID, sessionID
 	if err != nil {
 		return domain.Booking{}, err
 	}
+	if err := s.UOW.EnsureAccountLock(ctx, accountID); err != nil {
+		return domain.Booking{}, err
+	}
 	var value domain.Booking
 	err = s.UOW.Transaction(ctx, func(txCtx context.Context, repos domain.Repositories) error {
 		if existing, err := repos.Bookings().BookingByIdempotency(txCtx, accountID, key); err == nil {
@@ -232,7 +272,7 @@ func (s *BookingService) CreateBooking(ctx context.Context, accountID, sessionID
 		} else if !errors.Is(err, domain.ErrNotFound) {
 			return err
 		}
-		if err := repos.Bookings().AcquireAccountBookingLock(txCtx, accountID); err != nil {
+		if err := repos.AcquireAccountLock(txCtx, accountID); err != nil {
 			return err
 		}
 		session, err := repos.Catalog().SessionByID(txCtx, sessionID)
@@ -244,7 +284,7 @@ func (s *BookingService) CreateBooking(ctx context.Context, accountID, sessionID
 			return domain.FailedPrecondition("class session is not open for booking")
 		}
 		card, err := repos.Payments().CardByAccountStore(txCtx, accountID, session.StoreID)
-		if err != nil || card.Status != domain.CardActive || card.StartsAt.After(session.StartsAt) || card.ExpiresAt.Before(session.StartsAt) {
+		if err != nil || !card.IsActiveAt(session.StartsAt) {
 			return domain.FailedPrecondition("an active membership card must cover the class start time")
 		}
 		if overlap, err := repos.Bookings().FindOverlappingBooking(txCtx, accountID, session.StartsAt, session.EndsAt); err == nil {
@@ -296,10 +336,10 @@ func (s *BookingService) CancelBooking(ctx context.Context, accountID, bookingID
 			value = booking
 			return nil
 		}
-		if booking.Status != domain.BookingBooked || !booking.StartsAt.After(s.Now()) {
+		now := s.Now().UTC()
+		if !booking.IsCancellable(now) {
 			return domain.FailedPrecondition("a booking cannot be cancelled after the class starts")
 		}
-		now := s.Now().UTC()
 		booking.Status = domain.BookingCancelled
 		booking.CancellationReason = domain.CancelReasonMemberCancelled
 		booking.CancelledAt = &now

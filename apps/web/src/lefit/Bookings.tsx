@@ -1,20 +1,23 @@
 import { BookingStatus } from "@app/api/lefit/booking/v1/booking_pb.ts";
 import {
+  bookingIsCancellable,
   bookingStatusLabel,
   cancellationReasonLabel,
   formatDateTime,
 } from "@app/lefit-core";
 import { useApp } from "../state";
-import { useLeFit, useLeFitState } from "./context";
+import { runSafe, useLeFit, useLeFitState } from "./context";
 
 export function Bookings() {
-  const { notices, t } = useApp();
+  const { notices, settings, t } = useApp();
   const lefit = useLeFit();
   const state = useLeFitState();
 
-  async function cancel(id: string) {
-    await lefit.cancelBooking(id);
-    notices.push(t("cancelled"), t("bookings"));
+  function cancel(id: string) {
+    runSafe(async () => {
+      await lefit.cancelBooking(id);
+      notices.push(t("cancelled"), t("bookings"));
+    });
   }
 
   return (
@@ -41,7 +44,7 @@ export function Bookings() {
                   <strong>{booking.courseName}</strong>
                   <span>
                     {booking.storeName} · {booking.coachName} ·{" "}
-                    {formatDateTime(booking.startsAt)}
+                    {formatDateTime(booking.startsAt, settings.locale)}
                   </span>
                   {reasonText && <small>{reasonText}</small>}
                 </div>
@@ -51,11 +54,12 @@ export function Bookings() {
                   >
                     {bookingStatusLabel(booking.status, t)}
                   </span>
-                  {booking.status === BookingStatus.BOOKED && (
+                  {bookingIsCancellable(booking) && (
                     <button
                       className="button ghost"
+                      type="button"
                       disabled={state.pending}
-                      onClick={() => void cancel(booking.id)}
+                      onClick={() => cancel(booking.id)}
                     >
                       {t("cancel")}
                     </button>

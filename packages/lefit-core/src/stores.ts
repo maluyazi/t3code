@@ -1,5 +1,4 @@
-import { ConnectError } from "@connectrpc/connect";
-import type { Account } from "@app/core";
+import { errorMessage, type Account } from "@app/core";
 import type {
   AccessRecord,
   VerifyPassResponse,
@@ -64,7 +63,16 @@ export type RefreshScope =
   | "adminOrders"
   | "accessRecords";
 
-const pageScopes: Record<string, readonly RefreshScope[]> = {
+export type LeFitPageId =
+  | "discover"
+  | "bookings"
+  | "membership"
+  | "entryPass"
+  | "operations"
+  | "orders"
+  | "accessScanner";
+
+const pageScopes: Record<LeFitPageId, readonly RefreshScope[]> = {
   discover: ["stores", "sessions", "products", "myCards"],
   bookings: ["myBookings"],
   membership: ["products", "myCards", "myOrders"],
@@ -73,6 +81,10 @@ const pageScopes: Record<string, readonly RefreshScope[]> = {
   orders: ["adminOrders"],
   accessScanner: ["stores", "accessRecords"],
 };
+
+function isLeFitPageId(pageId: string): pageId is LeFitPageId {
+  return Object.prototype.hasOwnProperty.call(pageScopes, pageId);
+}
 
 let requestSequence = 0;
 export function requestKey(prefix: string) {
@@ -84,6 +96,10 @@ export function requestKey(prefix: string) {
 export class LeFitStore {
   private state: LeFitState = emptyState;
   private readonly listeners = new Set<() => void>();
+  private epoch = 0;
+  private activeAccountId: string | undefined;
+  private inFlightLoads = 0;
+  private inFlightMutations = 0;
 
   constructor(
     private readonly api: LeFitApi,
@@ -100,6 +116,10 @@ export class LeFitStore {
   };
 
   reset() {
+    this.epoch++;
+    this.activeAccountId = undefined;
+    this.inFlightLoads = 0;
+    this.inFlightMutations = 0;
     this.state = emptyState;
     this.emit();
   }
@@ -114,9 +134,8 @@ export class LeFitStore {
   }
 
   async refreshForPage(pageId: string) {
-    const scopes = pageScopes[pageId];
-    if (!scopes || scopes.length === 0) return;
-    await this.refreshScopes(scopes);
+    if (!isLeFitPageId(pageId)) return;
+    await this.refreshScopes(pageScopes[pageId]);
   }
 
   async refreshScopes(scopes: readonly RefreshScope[]) {
@@ -125,78 +144,100 @@ export class LeFitStore {
       this.reset();
       return;
     }
+    if (this.activeAccountId && this.activeAccountId !== account.id) {
+      this.reset();
+    }
+    this.activeAccountId = account.id;
+    const epoch = this.epoch;
     const isMember = account.roles.includes("member");
     const isAdmin = account.roles.includes("operations_admin");
     const unique = Array.from(new Set(scopes));
+    if (unique.length === 0) return;
+
+    this.inFlightLoads++;
     this.patch({ loading: true, error: "" });
     try {
-      const nextCatalog = { ...this.state.catalog };
-      const nextMember = { ...this.state.member };
-      const nextAdmin = { ...this.state.admin };
+      const catalogPatch: Partial<CatalogSlice> = {};
+      const memberPatch: Partial<MemberSlice> = {};
+      const adminPatch: Partial<AdminSlice> = {};
 
       await Promise.all(
         unique.map(async (scope) => {
           switch (scope) {
             case "stores":
-              nextCatalog.stores = await this.api.listStores();
+              catalogPatch.stores = await this.api.listStores();
               break;
             case "courses":
-              nextCatalog.courses = await this.api.listCourses();
+              catalogPatch.courses = await this.api.listCourses();
               break;
             case "sessions":
-              nextCatalog.sessions = await this.api.listSessions();
+              catalogPatch.sessions = await this.api.listSessions();
               break;
             case "products":
-              nextCatalog.products = await this.api.listProducts();
+              catalogPatch.products = await this.api.listProducts();
               break;
             case "myBookings":
               if (isMember)
-                nextMember.bookings = await this.api.listMyBookings();
+                memberPatch.bookings = await this.api.listMyBookings();
               break;
             case "myOrders":
-              if (isMember) nextMember.orders = await this.api.listMyOrders();
+              if (isMember) memberPatch.orders = await this.api.listMyOrders();
               break;
             case "myCards":
-              if (isMember) nextMember.cards = await this.api.listMyCards();
+              if (isMember) memberPatch.cards = await this.api.listMyCards();
               break;
             case "adminOrders":
-              if (isAdmin) nextAdmin.orders = await this.api.listOrders();
+              if (isAdmin) adminPatch.orders = await this.api.listOrders();
               break;
             case "accessRecords":
-              if (isAdmin) nextAdmin.records = await this.api.listRecords();
+              if (isAdmin) adminPatch.records = await this.api.listRecords();
               break;
           }
         }),
       );
 
+      if (epoch !== this.epoch) return;
       this.patch({
-        catalog: nextCatalog,
-        member: nextMember,
-        admin: nextAdmin,
+        catalog: { ...this.state.catalog, ...catalogPatch },
+        member: { ...this.state.member, ...memberPatch },
+        admin: { ...this.state.admin, ...adminPatch },
       });
     } catch (error) {
-      this.patch({ error: displayError(error) });
+      if (epoch === this.epoch) {
+        this.patch({ error: displayError(error) });
+      }
       throw error;
     } finally {
-      this.patch({ loading: false });
+      if (epoch === this.epoch) {
+        this.inFlightLoads = Math.max(0, this.inFlightLoads - 1);
+        this.patch({ loading: this.inFlightLoads > 0 });
+      }
     }
   }
 
-  private async mutate(
-    operation: () => Promise<unknown>,
+  private async mutate<T>(
+    operation: () => Promise<T>,
     afterScopes: readonly RefreshScope[],
-  ) {
+  ): Promise<T> {
+    const epoch = this.epoch;
+    this.inFlightMutations++;
     this.patch({ pending: true, error: "" });
     try {
-      await operation();
-      if (afterScopes.length > 0) {
+      const result = await operation();
+      if (epoch === this.epoch && afterScopes.length > 0) {
         await this.refreshScopes(afterScopes);
       }
+      return result;
     } catch (error) {
-      this.patch({ error: displayError(error) });
+      if (epoch === this.epoch) {
+        this.patch({ error: displayError(error) });
+      }
       throw error;
     } finally {
-      this.patch({ pending: false });
+      if (epoch === this.epoch) {
+        this.inFlightMutations = Math.max(0, this.inFlightMutations - 1);
+        this.patch({ pending: this.inFlightMutations > 0 });
+      }
     }
   }
 
@@ -218,6 +259,12 @@ export class LeFitStore {
       ["stores"],
     );
   }
+  updateStore(id: string, name: string, address: string) {
+    return this.mutate(
+      () => this.api.updateStore(id, name, address),
+      ["stores", "sessions", "products", "myCards", "myBookings"],
+    );
+  }
   createCourse(
     name: string,
     description: string,
@@ -234,6 +281,18 @@ export class LeFitStore {
           requestKey("course"),
         ),
       ["courses"],
+    );
+  }
+  updateCourse(
+    id: string,
+    name: string,
+    description: string,
+    coachName: string,
+    coachBio: string,
+  ) {
+    return this.mutate(
+      () => this.api.updateCourse(id, name, description, coachName, coachBio),
+      ["courses", "sessions", "myBookings"],
     );
   }
   createSession(
@@ -274,11 +333,20 @@ export class LeFitStore {
       ["products"],
     );
   }
-  purchase(productId: string, outcome: "succeeded" | "failed" = "succeeded") {
+  updateProduct(id: string, name: string, priceCents: number, active: boolean) {
+    return this.mutate(
+      () => this.api.updateProduct(id, name, priceCents, active),
+      ["products"],
+    );
+  }
+  purchase(
+    productId: string,
+    outcome: "succeeded" | "failed" = "succeeded",
+  ): Promise<MembershipOrder> {
     return this.mutate(async () => {
       const order = await this.api.createOrder(productId, requestKey("order"));
       await this.api.initiatePayment(order.id, requestKey("init-pay"));
-      await this.api.simulateMockPayment(
+      return this.api.simulateMockPayment(
         order.id,
         outcome,
         requestKey("mock-pay"),
@@ -288,10 +356,10 @@ export class LeFitStore {
   payPendingOrder(
     orderId: string,
     outcome: "succeeded" | "failed" = "succeeded",
-  ) {
+  ): Promise<MembershipOrder> {
     return this.mutate(async () => {
       await this.api.initiatePayment(orderId, requestKey("init-pay"));
-      await this.api.simulateMockPayment(
+      return this.api.simulateMockPayment(
         orderId,
         outcome,
         requestKey("mock-pay"),
@@ -307,21 +375,19 @@ export class LeFitStore {
       ["adminOrders", "myOrders", "myCards", "myBookings", "sessions"],
     );
   }
-  async verifyPass(
+  verifyPass(
     token: string,
     storeId: string,
     deviceName: string,
   ): Promise<VerifyPassResponse> {
-    const result = await this.api.verifyPass(token, storeId, deviceName);
-    await this.refreshScopes(["accessRecords"]);
-    return result;
+    return this.mutate(
+      () => this.api.verifyPass(token, storeId, deviceName),
+      ["accessRecords"],
+    );
   }
   createPass(storeId: string) {
     return this.api.createPass(storeId);
   }
 }
 
-export function displayError(error: unknown) {
-  if (error instanceof ConnectError) return error.rawMessage;
-  return error instanceof Error ? error.message : "Unexpected error";
-}
+export const displayError = errorMessage;

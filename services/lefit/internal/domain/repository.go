@@ -25,6 +25,8 @@ type CatalogRepository interface {
 	ListSessions(ctx context.Context, storeID string, from time.Time, page Page) ([]ClassSession, error)
 	ReserveCapacity(ctx context.Context, sessionID string) error
 	ReleaseCapacity(ctx context.Context, sessionID string) error
+	SyncStoreNameInFutureSessions(ctx context.Context, storeID, storeName string, now time.Time) error
+	SyncCourseInFutureSessions(ctx context.Context, courseID, courseName, coachName string, now time.Time) ([]string, error)
 }
 
 type BookingRepository interface {
@@ -36,9 +38,8 @@ type BookingRepository interface {
 	ListBookingsBySession(ctx context.Context, sessionID string) ([]Booking, error)
 	ActiveBookingsByAccountStore(ctx context.Context, accountID, storeID string) ([]Booking, error)
 	FindOverlappingBooking(ctx context.Context, accountID string, startsAt, endsAt time.Time) (Booking, error)
-	// AcquireAccountBookingLock serializes concurrent booking writes for the same account
-	// inside a transaction to prevent snapshot-isolation write skew on overlapping classes.
-	AcquireAccountBookingLock(ctx context.Context, accountID string) error
+	SyncStoreNameInFutureBookings(ctx context.Context, storeID, storeName string, now time.Time) error
+	SyncCourseInFutureBookings(ctx context.Context, sessionIDs []string, courseName, coachName string, now time.Time) error
 }
 
 type PaymentRepository interface {
@@ -52,6 +53,7 @@ type PaymentRepository interface {
 	OrderByIdempotency(ctx context.Context, accountID, key string) (Order, error)
 	InsertOrder(ctx context.Context, value Order) error
 	UpdateOrder(ctx context.Context, value Order) error
+	SetOrderPaymentIntent(ctx context.Context, orderID, provider, reference string) (Order, error)
 	ListOrdersByAccount(ctx context.Context, accountID string, page Page) ([]Order, error)
 	ListOrders(ctx context.Context, storeID string, status OrderStatus, page Page) ([]Order, error)
 
@@ -59,6 +61,7 @@ type PaymentRepository interface {
 	InsertCard(ctx context.Context, value Card) error
 	UpdateCard(ctx context.Context, value Card) error
 	ListCardsByAccount(ctx context.Context, accountID string) ([]Card, error)
+	SyncStoreNameInProductsAndCards(ctx context.Context, storeID, storeName string) error
 }
 
 type AccessRepository interface {
@@ -74,9 +77,17 @@ type Repositories interface {
 	Bookings() BookingRepository
 	Payments() PaymentRepository
 	Access() AccessRepository
+	// AcquireAccountLock serializes concurrent account-scoped writes (bookings,
+	// payment webhooks, refunds) inside a transaction. Call EnsureAccountLock
+	// before starting the transaction.
+	AcquireAccountLock(ctx context.Context, accountID string) error
 }
 
 type UnitOfWork interface {
 	Repositories
+	// EnsureAccountLock idempotently creates the per-account lock document outside
+	// a transaction so AcquireAccountLock inside a transaction only triggers
+	// retryable WriteConflict (112) rather than DuplicateKey (11000).
+	EnsureAccountLock(ctx context.Context, accountID string) error
 	Transaction(ctx context.Context, fn func(ctx context.Context, repos Repositories) error) error
 }

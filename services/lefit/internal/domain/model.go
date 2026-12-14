@@ -25,6 +25,7 @@ const (
 	ErrNotFoundKind       ErrorKind = "not_found"
 	ErrResourceExhausted  ErrorKind = "resource_exhausted"
 	ErrUnimplemented      ErrorKind = "unimplemented"
+	ErrPermissionDenied   ErrorKind = "permission_denied"
 )
 
 type DomainError struct {
@@ -48,6 +49,9 @@ func NotFound(msg string) error {
 }
 func Unimplemented(msg string) error {
 	return &DomainError{Kind: ErrUnimplemented, Message: msg}
+}
+func PermissionDenied(msg string) error {
+	return &DomainError{Kind: ErrPermissionDenied, Message: msg}
 }
 
 type Page struct {
@@ -87,6 +91,10 @@ type ClassSession struct {
 	CancelledAt    *time.Time `bson:"cancelledAt,omitempty"`
 }
 
+func (s ClassSession) IsCancellable(now time.Time) bool {
+	return s.CancelledAt == nil && s.StartsAt.After(now)
+}
+
 type BookingStatus string
 
 const (
@@ -119,6 +127,20 @@ type Booking struct {
 	IdempotencyKey     string             `bson:"idempotencyKey"`
 	CreatedAt          time.Time          `bson:"createdAt"`
 	CancelledAt        *time.Time         `bson:"cancelledAt,omitempty"`
+}
+
+func (b Booking) EffectiveStatus(now time.Time) BookingStatus {
+	if b.Status == BookingCancelled {
+		return BookingCancelled
+	}
+	if !b.EndsAt.After(now) {
+		return BookingCompleted
+	}
+	return BookingBooked
+}
+
+func (b Booking) IsCancellable(now time.Time) bool {
+	return b.Status == BookingBooked && b.StartsAt.After(now)
 }
 
 type Product struct {
@@ -157,6 +179,7 @@ type Order struct {
 	CreatedAt        time.Time   `bson:"createdAt"`
 	PaidAt           *time.Time  `bson:"paidAt,omitempty"`
 	RefundedAt       *time.Time  `bson:"refundedAt,omitempty"`
+	RefundOwedDays   int         `bson:"refundOwedDays,omitempty"`
 }
 
 type CardStatus string
@@ -174,7 +197,12 @@ type Card struct {
 	StartsAt  time.Time  `bson:"startsAt"`
 	ExpiresAt time.Time  `bson:"expiresAt"`
 	Status    CardStatus `bson:"status"`
+	OwedDays  int        `bson:"owedDays,omitempty"`
 	UpdatedAt time.Time  `bson:"updatedAt"`
+}
+
+func (c Card) IsActiveAt(at time.Time) bool {
+	return c.Status == CardActive && !c.StartsAt.After(at) && c.ExpiresAt.After(at)
 }
 
 type Pass struct {

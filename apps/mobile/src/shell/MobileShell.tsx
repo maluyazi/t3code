@@ -77,12 +77,34 @@ export function MobileShell({ config }: { config: MobileAppConfig }) {
     return matched.length > 0 ? matched : [config.workspaces[0]!];
   }, [account, config.workspaces]);
 
-  const [workspaceId, setWorkspaceId] = useState<string | undefined>(
-    availableWorkspaces[0]?.id,
+  const [nav, setNav] = useState<{
+    accountId?: string | undefined;
+    workspaceId?: string | undefined;
+    pageId?: string | undefined;
+  }>({});
+
+  const scopedNav = nav.accountId === account?.id ? nav : {};
+  const activeWorkspace =
+    availableWorkspaces.find((item) => item.id === scopedNav.workspaceId) ??
+    availableWorkspaces[0];
+  const workspaceId = activeWorkspace?.id;
+
+  const visiblePages = useMemo(
+    () =>
+      config.pages.filter(
+        (item) => !item.workspace || item.workspace === workspaceId,
+      ),
+    [config.pages, workspaceId],
   );
-  const [pageId, setPageId] = useState<string>(
-    availableWorkspaces[0]?.defaultPage ?? config.pages[0]?.id ?? "profile",
-  );
+  const activePage =
+    visiblePages.find((item) => item.id === scopedNav.pageId) ??
+    visiblePages.find((item) => item.id === activeWorkspace?.defaultPage) ??
+    visiblePages[0];
+  const pageId =
+    activePage?.id ??
+    activeWorkspace?.defaultPage ??
+    config.pages[0]?.id ??
+    "profile";
 
   useEffect(() => {
     void auth.restore();
@@ -105,28 +127,6 @@ export function MobileShell({ config }: { config: MobileAppConfig }) {
   useEffect(() => {
     void storage.set("app.theme", theme);
   }, [theme]);
-
-  useEffect(() => {
-    if (!account) return;
-    const preferred =
-      availableWorkspaces.find((item) => item.id === workspaceId) ??
-      availableWorkspaces[0];
-    setWorkspaceId(preferred?.id);
-    setPageId(preferred?.defaultPage ?? config.pages[0]?.id ?? "profile");
-  }, [account?.id]);
-
-  const visiblePages = useMemo(
-    () =>
-      config.pages.filter(
-        (item) => !item.workspace || item.workspace === workspaceId,
-      ),
-    [config.pages, workspaceId],
-  );
-  const activeWorkspace = availableWorkspaces.find(
-    (item) => item.id === workspaceId,
-  );
-  const activePage =
-    visiblePages.find((item) => item.id === pageId) ?? visiblePages[0];
 
   if (state.status === "restoring") {
     return (
@@ -198,8 +198,11 @@ export function MobileShell({ config }: { config: MobileAppConfig }) {
                     label={t(workspace.labelKey)}
                     active={workspace.id === workspaceId}
                     onPress={() => {
-                      setWorkspaceId(workspace.id);
-                      setPageId(workspace.defaultPage);
+                      setNav({
+                        accountId: account?.id,
+                        workspaceId: workspace.id,
+                        pageId: workspace.defaultPage,
+                      });
                     }}
                     styles={styles}
                   />
@@ -213,7 +216,13 @@ export function MobileShell({ config }: { config: MobileAppConfig }) {
             {visiblePages.map((item) => (
               <Pressable
                 key={item.id}
-                onPress={() => setPageId(item.id)}
+                onPress={() =>
+                  setNav({
+                    accountId: account?.id,
+                    workspaceId,
+                    pageId: item.id,
+                  })
+                }
                 style={styles.tab}
               >
                 <Text

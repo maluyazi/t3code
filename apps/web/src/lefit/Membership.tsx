@@ -10,16 +10,33 @@ import {
   orderStatusLabel,
 } from "@app/lefit-core";
 import { useApp } from "../state";
-import { useLeFit, useLeFitState } from "./context";
+import { runSafe, useLeFit, useLeFitState } from "./context";
 
 export function Membership() {
-  const { notices, t } = useApp();
+  const { notices, settings, t } = useApp();
   const lefit = useLeFit();
   const state = useLeFitState();
 
-  async function buy(productId: string) {
-    await lefit.purchase(productId, "succeeded");
-    notices.push(t("paid"), t("membership"));
+  function buy(productId: string, outcome: "succeeded" | "failed") {
+    runSafe(async () => {
+      const order = await lefit.purchase(productId, outcome);
+      if (order.status === OrderStatus.PAID) {
+        notices.push(t("paid"), t("membership"));
+      } else {
+        notices.push(t("pending"), t("paymentFailedPending"));
+      }
+    });
+  }
+
+  function payPending(orderId: string, outcome: "succeeded" | "failed") {
+    runSafe(async () => {
+      const order = await lefit.payPendingOrder(orderId, outcome);
+      if (order.status === OrderStatus.PAID) {
+        notices.push(t("paid"), order.productName);
+      } else {
+        notices.push(t("pending"), t("paymentFailedPending"));
+      }
+    });
   }
 
   return (
@@ -45,8 +62,14 @@ export function Membership() {
                   </span>
                 </div>
                 <p>
-                  {t("validUntil")} {formatDay(card.expiresAt)}
+                  {t("validUntil")} {formatDay(card.expiresAt, settings.locale)}
                 </p>
+                {card.owedDays > 0 && (
+                  <p>
+                    {t("owedDays")}: {card.owedDays}
+                    {t("daysUnit")}
+                  </p>
+                )}
               </article>
             ))}
           </div>
@@ -62,15 +85,27 @@ export function Membership() {
             <article className="card product-card" key={product.id}>
               <strong>{product.name}</strong>
               <p>
-                {product.storeName} · {product.durationDays}d
+                {product.storeName} · {product.durationDays}
+                {t("daysUnit")}
               </p>
-              <button
-                className="button primary"
-                disabled={state.pending}
-                onClick={() => void buy(product.id)}
-              >
-                {t("pay")} · {formatMoney(product.priceCents)}
-              </button>
+              <div className="button-group">
+                <button
+                  className="button primary"
+                  type="button"
+                  disabled={state.pending}
+                  onClick={() => buy(product.id, "succeeded")}
+                >
+                  {t("pay")} · {formatMoney(product.priceCents)}
+                </button>
+                <button
+                  className="button ghost"
+                  type="button"
+                  disabled={state.pending}
+                  onClick={() => buy(product.id, "failed")}
+                >
+                  {t("simulateFailure")}
+                </button>
+              </div>
             </article>
           ))}
         </div>
@@ -92,8 +127,14 @@ export function Membership() {
                   <strong>{order.productName}</strong>
                   <span>
                     {order.storeName} · {formatMoney(order.priceCents)} ·{" "}
-                    {formatDateTime(order.createdAt)}
+                    {formatDateTime(order.createdAt, settings.locale)}
                   </span>
+                  {order.refundOwedDays > 0 && (
+                    <small>
+                      {t("owedDays")}: {order.refundOwedDays}
+                      {t("daysUnit")}
+                    </small>
+                  )}
                 </div>
                 <div className="data-actions">
                   <span
@@ -105,15 +146,30 @@ export function Membership() {
                     <>
                       <button
                         className="button primary"
+                        type="button"
                         disabled={state.pending}
-                        onClick={() => void lefit.payPendingOrder(order.id)}
+                        onClick={() => payPending(order.id, "succeeded")}
                       >
                         {t("pay")}
                       </button>
                       <button
                         className="button ghost"
+                        type="button"
                         disabled={state.pending}
-                        onClick={() => void lefit.cancelOrder(order.id)}
+                        onClick={() => payPending(order.id, "failed")}
+                      >
+                        {t("simulateFailure")}
+                      </button>
+                      <button
+                        className="button ghost"
+                        type="button"
+                        disabled={state.pending}
+                        onClick={() =>
+                          runSafe(async () => {
+                            await lefit.cancelOrder(order.id);
+                            notices.push(t("cancelled"), order.productName);
+                          })
+                        }
                       >
                         {t("cancel")}
                       </button>

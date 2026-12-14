@@ -71,6 +71,12 @@ func (s *Store) Payments() domain.PaymentRepository {
 func (s *Store) Access() domain.AccessRepository {
 	return &accessRepo{mu: &s.mu, state: &s.state, locked: false}
 }
+func (s *Store) EnsureAccountLock(_ context.Context, _ string) error {
+	return nil
+}
+func (s *Store) AcquireAccountLock(_ context.Context, _ string) error {
+	return nil
+}
 
 func (s *Store) Transaction(ctx context.Context, fn func(context.Context, domain.Repositories) error) error {
 	s.mu.Lock()
@@ -97,6 +103,10 @@ func (t *txRepos) Payments() domain.PaymentRepository {
 }
 func (t *txRepos) Access() domain.AccessRepository {
 	return &accessRepo{state: t.state, locked: true}
+}
+func (t *txRepos) AcquireAccountLock(_ context.Context, _ string) error {
+	// Memory transactions hold the store mutex exclusively.
+	return nil
 }
 
 func lockIfNeeded(mu *sync.Mutex, locked bool) func() {
@@ -288,6 +298,29 @@ func (r *catalogRepo) ReleaseCapacity(_ context.Context, sessionID string) error
 	}
 	return nil
 }
+func (r *catalogRepo) SyncStoreNameInFutureSessions(_ context.Context, storeID, storeName string, now time.Time) error {
+	defer lockIfNeeded(r.mu, r.locked)()
+	for id, session := range r.state.sessions {
+		if session.StoreID == storeID && session.CancelledAt == nil && session.StartsAt.After(now) {
+			session.StoreName = storeName
+			r.state.sessions[id] = session
+		}
+	}
+	return nil
+}
+func (r *catalogRepo) SyncCourseInFutureSessions(_ context.Context, courseID, courseName, coachName string, now time.Time) ([]string, error) {
+	defer lockIfNeeded(r.mu, r.locked)()
+	ids := make([]string, 0)
+	for id, session := range r.state.sessions {
+		if session.CourseID == courseID && session.CancelledAt == nil && session.StartsAt.After(now) {
+			session.CourseName = courseName
+			session.CoachName = coachName
+			r.state.sessions[id] = session
+			ids = append(ids, id)
+		}
+	}
+	return ids, nil
+}
 
 // --- Bookings ---
 
@@ -377,8 +410,32 @@ func (r *bookingRepo) FindOverlappingBooking(_ context.Context, accountID string
 	}
 	return domain.Booking{}, domain.ErrNotFound
 }
-func (r *bookingRepo) AcquireAccountBookingLock(_ context.Context, _ string) error {
-	// Memory transactions hold the store mutex exclusively.
+func (r *bookingRepo) SyncStoreNameInFutureBookings(_ context.Context, storeID, storeName string, now time.Time) error {
+	defer lockIfNeeded(r.mu, r.locked)()
+	for id, booking := range r.state.bookings {
+		if booking.StoreID == storeID && booking.Status == domain.BookingBooked && booking.StartsAt.After(now) {
+			booking.StoreName = storeName
+			r.state.bookings[id] = booking
+		}
+	}
+	return nil
+}
+func (r *bookingRepo) SyncCourseInFutureBookings(_ context.Context, sessionIDs []string, courseName, coachName string, now time.Time) error {
+	defer lockIfNeeded(r.mu, r.locked)()
+	if len(sessionIDs) == 0 {
+		return nil
+	}
+	set := make(map[string]struct{}, len(sessionIDs))
+	for _, id := range sessionIDs {
+		set[id] = struct{}{}
+	}
+	for id, booking := range r.state.bookings {
+		if _, ok := set[booking.SessionID]; ok && booking.Status == domain.BookingBooked && booking.StartsAt.After(now) {
+			booking.CourseName = courseName
+			booking.CoachName = coachName
+			r.state.bookings[id] = booking
+		}
+	}
 	return nil
 }
 
@@ -476,6 +533,20 @@ func (r *paymentRepo) UpdateOrder(_ context.Context, value domain.Order) error {
 	r.state.orders[value.ID] = value
 	return nil
 }
+func (r *paymentRepo) SetOrderPaymentIntent(_ context.Context, orderID, provider, reference string) (domain.Order, error) {
+	defer lockIfNeeded(r.mu, r.locked)()
+	order, ok := r.state.orders[orderID]
+	if !ok {
+		return domain.Order{}, domain.ErrNotFound
+	}
+	if order.Status != domain.OrderPending {
+		return domain.Order{}, domain.ErrConflict
+	}
+	order.PaymentProvider = provider
+	order.PaymentReference = reference
+	r.state.orders[orderID] = order
+	return order, nil
+}
 func (r *paymentRepo) ListOrdersByAccount(_ context.Context, accountID string, page domain.Page) ([]domain.Order, error) {
 	defer lockIfNeeded(r.mu, r.locked)()
 	items := make([]domain.Order, 0)
@@ -535,6 +606,22 @@ func (r *paymentRepo) ListCardsByAccount(_ context.Context, accountID string) ([
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].ExpiresAt.After(items[j].ExpiresAt) })
 	return items, nil
+}
+func (r *paymentRepo) SyncStoreNameInProductsAndCards(_ context.Context, storeID, storeName string) error {
+	defer lockIfNeeded(r.mu, r.locked)()
+	for id, product := range r.state.products {
+		if product.StoreID == storeID {
+			product.StoreName = storeName
+			r.state.products[id] = product
+		}
+	}
+	for id, card := range r.state.cards {
+		if card.StoreID == storeID {
+			card.StoreName = storeName
+			r.state.cards[id] = card
+		}
+	}
+	return nil
 }
 
 // --- Access ---

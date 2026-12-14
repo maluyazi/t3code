@@ -2,6 +2,7 @@ package connectapi
 
 import (
 	"errors"
+	"log/slog"
 
 	basestore "app/infra/go-mongo/pkg/store"
 	"app/services/lefit/internal/domain"
@@ -60,6 +61,8 @@ func toConnectError(err error) error {
 			return connect.NewError(connect.CodeResourceExhausted, domainErr)
 		case domain.ErrUnimplemented:
 			return connect.NewError(connect.CodeUnimplemented, domainErr)
+		case domain.ErrPermissionDenied:
+			return connect.NewError(connect.CodePermissionDenied, domainErr)
 		}
 	}
 	switch {
@@ -70,6 +73,7 @@ func toConnectError(err error) error {
 	case errors.Is(err, domain.ErrCapacity):
 		return connect.NewError(connect.CodeResourceExhausted, errors.New("class session is full"))
 	default:
+		slog.Error("unhandled lefit service error", "error", err)
 		return connect.NewError(connect.CodeInternal, errors.New("internal service error"))
 	}
 }

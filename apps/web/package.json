@@ -8,7 +8,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src --passWithNoTests",
-    "test:e2e": "playwright test"
+    "test:e2e": "pnpm build && pnpm --dir ../../e2e test:web"
   },
   "dependencies": {
     "@app/core": "workspace:*",

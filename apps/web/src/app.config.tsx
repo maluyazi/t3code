@@ -3,7 +3,11 @@ import { Profile, Settings } from "./pages";
 import type { WebAppConfig } from "./shell/types";
 import { AccessControl, Operations, Orders } from "./lefit/Admin";
 import { Bookings } from "./lefit/Bookings";
-import { LeFitErrorBanner, LeFitProvider } from "./lefit/context";
+import {
+  LeFitErrorBanner,
+  LeFitNoticeBanner,
+  LeFitProvider,
+} from "./lefit/context";
 import { Discover } from "./lefit/Discover";
 import { EntryPass } from "./lefit/EntryPass";
 import { Membership } from "./lefit/Membership";
@@ -20,23 +24,28 @@ export const appConfig: WebAppConfig = {
   loginFooter: "Pace Fitness · Web · Desktop · Mobile",
   defaultEmail: "admin@example.test",
   extraProvider: LeFitProvider,
-  renderBanner: () => <LeFitErrorBanner />,
+  renderBanner: () => (
+    <>
+      <LeFitNoticeBanner />
+      <LeFitErrorBanner />
+    </>
+  ),
   accountSubtitle: (_account, workspaceId, t) =>
     workspaceId === "admin" ? t("admin") : t("member"),
   workspaces: [
-    {
-      id: "admin",
-      labelKey: "admin",
-      eyebrow: "PACE · OPERATIONS",
-      defaultPage: "operations",
-      requiredRole: "operations_admin",
-    },
     {
       id: "member",
       labelKey: "member",
       eyebrow: "PACE · MEMBER",
       defaultPage: "discover",
       requiredRole: "member",
+    },
+    {
+      id: "admin",
+      labelKey: "admin",
+      eyebrow: "PACE · OPERATIONS",
+      defaultPage: "operations",
+      requiredRole: "operations_admin",
     },
   ],
   pages: [

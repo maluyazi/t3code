@@ -1,18 +1,15 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
-import { CardStatus } from "@app/api/lefit/payment/v1/payment_pb.ts";
-import { EntryPassController } from "@app/lefit-core";
+import { cardIsActive, EntryPassController } from "@app/lefit-core";
 import { useApp } from "../state";
 import { useLeFit, useLeFitState } from "./context";
 
 export function EntryPass() {
-  const { t } = useApp();
+  const { settings, t } = useApp();
   const lefit = useLeFit();
   const state = useLeFitState();
-  const activeCards = state.member.cards.filter(
-    (card) => card.status === CardStatus.ACTIVE,
-  );
-  const [storeId, setStoreId] = useState("");
+  const activeCards = state.member.cards.filter((card) => cardIsActive(card));
+  const [selectedStoreId, setSelectedStoreId] = useState("");
   const [qrUrl, setQrUrl] = useState("");
   const [controller] = useState(() => new EntryPassController(lefit));
   const passState = useSyncExternalStore(
@@ -21,16 +18,16 @@ export function EntryPass() {
     controller.getState,
   );
 
-  useEffect(() => {
-    if (!storeId && activeCards[0]) {
-      setStoreId(activeCards[0].storeId);
-    }
-  }, [activeCards, storeId]);
+  const effectiveStoreId = activeCards.some(
+    (card) => card.storeId === selectedStoreId,
+  )
+    ? selectedStoreId
+    : (activeCards[0]?.storeId ?? "");
 
   useEffect(() => {
-    controller.start(storeId);
+    controller.start(effectiveStoreId);
     return () => controller.stop();
-  }, [controller, storeId]);
+  }, [controller, effectiveStoreId]);
 
   useEffect(() => {
     let alive = true;
@@ -60,8 +57,8 @@ export function EntryPass() {
         {activeCards.length > 1 && (
           <select
             aria-label={t("selectStore")}
-            value={storeId}
-            onChange={(event) => setStoreId(event.target.value)}
+            value={effectiveStoreId}
+            onChange={(event) => setSelectedStoreId(event.target.value)}
           >
             {activeCards.map((card) => (
               <option key={card.id} value={card.storeId}>
@@ -82,12 +79,13 @@ export function EntryPass() {
           />
         ) : (
           <div className="empty-state">
-            ▦<p>{storeId ? t("loading") : t("buyMembership")}</p>
+            ▦<p>{effectiveStoreId ? t("loading") : t("buyMembership")}</p>
           </div>
         )}
         {passState.expiresAt && (
           <p className="muted">
-            {t("validUntil")} {passState.expiresAt.toLocaleTimeString()}
+            {t("validUntil")}{" "}
+            {passState.expiresAt.toLocaleTimeString(settings.locale)}
           </p>
         )}
         {passState.error && (

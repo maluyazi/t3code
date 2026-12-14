@@ -84,7 +84,12 @@ function registerBundledProtocol() {
     const url = new URL(request.url);
     const pathname = url.pathname === "/" ? "/index.html" : url.pathname;
     const candidate = path.resolve(webRoot, `.${pathname}`);
-    const safePath = candidate.startsWith(webRoot)
+    const relative = path.relative(webRoot, candidate);
+    const isInsideRoot =
+      relative !== "" &&
+      !relative.startsWith("..") &&
+      !path.isAbsolute(relative);
+    const safePath = isInsideRoot
       ? candidate
       : path.join(webRoot, "index.html");
     return net.fetch(pathToFileURL(safePath).toString());
